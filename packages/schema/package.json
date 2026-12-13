@@ -1,6 +1,6 @@
 {
   "name": "@glyphz/schema",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "GlyphZ scene manifest contract: TypeScript types, a strict validator for untrusted manifests, migrations and millisecond-to-tick conversion. Isomorphic, no dependencies.",
   "keywords": [
     "glyphz",
