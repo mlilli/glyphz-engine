@@ -1,0 +1,17 @@
+# @glyphz/schema
+
+## 0.1.0
+
+### Minor Changes
+
+- ac13823: Initial release.
+
+  GlyphZ renders deterministic, animated character-cell scenes to a canvas from a versioned scene manifest: ANSI
+  quadrant blocks, ASCII, binary, Braille, pixel art, custom glyph sets and unfiltered color. Scenes run in a module
+  worker on a transferred `OffscreenCanvas` where the browser allows it, and on the main thread otherwise.
+
+  - `@glyphz/schema`: the manifest types, a strict validator that reports every problem with its path, and migrations.
+  - `@glyphz/core`: seeded simulation, layers, lighting by time of day, input bindings, dynamic surfaces, built-in
+    behaviors and seven rendering strategies, each on its own subpath.
+  - `@glyphz/worker`: the runtime and message protocol for the worker or the main thread.
+  - `@glyphz/browser`: `mount()`, with worker probing, fallback, sizing, pause, reduced motion and disposal.

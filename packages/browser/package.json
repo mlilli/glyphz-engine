@@ -1,6 +1,6 @@
 {
   "name": "@glyphz/browser",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "GlyphZ browser host: mounts a GlyphZ scene on a canvas, manages its lifecycle and falls back gracefully.",
   "keywords": [
     "glyphz",
