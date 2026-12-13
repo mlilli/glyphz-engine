@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "minimal-scene",
+  "metadata": {
+    "title": "Minimal scene",
+    "license": "CC0-1.0"
+  },
+  "viewport": {
+    "aspectRatio": 2.4,
+    "coordinateSpace": "normalized",
+    "fit": "cover"
+  },
+  "rendering": {
+    "presentation": "ansi",
+    "grid": {
+      "columns": 80
+    }
+  },
+  "layers": [
+    {
+      "id": "sky",
+      "source": {
+        "type": "solid",
+        "color": "#0b1f2e"
+      },
+      "transform": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      }
+    }
+  ],
+  "camera": {
+    "zoom": 1
+  }
+}

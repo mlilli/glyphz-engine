@@ -1,0 +1,97 @@
+{
+  "name": "@glyphz/core",
+  "version": "0.0.0",
+  "description": "GlyphZ engine core: deterministic simulation and rendering mathematics for character-cell scenes. Isomorphic, no DOM.",
+  "keywords": [
+    "glyphz",
+    "engine",
+    "deterministic",
+    "ansi",
+    "ascii-art",
+    "typescript",
+    "braille"
+  ],
+  "license": "Apache-2.0",
+  "author": "Michael Lilli",
+  "homepage": "https://github.com/mlilli/glyphz-engine/tree/main/packages/core#readme",
+  "repository": {
+    "directory": "packages/core",
+    "type": "git",
+    "url": "git+https://github.com/mlilli/glyphz-engine.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mlilli/glyphz-engine/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./behaviors": "./src/behaviors/index.ts",
+    "./renderers/ansi": "./src/renderers/ansi/index.ts",
+    "./renderers/ascii": "./src/renderers/ascii/index.ts",
+    "./renderers/binary": "./src/renderers/binary/index.ts",
+    "./renderers/braille": "./src/renderers/braille/index.ts",
+    "./renderers/pixel": "./src/renderers/pixel/index.ts",
+    "./renderers/custom": "./src/renderers/custom/index.ts",
+    "./renderers/unfiltered": "./src/renderers/unfiltered/index.ts"
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "NOTICE.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./behaviors": {
+        "types": "./dist/behaviors/index.d.ts",
+        "default": "./dist/behaviors/index.js"
+      },
+      "./renderers/ansi": {
+        "types": "./dist/renderers/ansi/index.d.ts",
+        "default": "./dist/renderers/ansi/index.js"
+      },
+      "./renderers/ascii": {
+        "types": "./dist/renderers/ascii/index.d.ts",
+        "default": "./dist/renderers/ascii/index.js"
+      },
+      "./renderers/binary": {
+        "types": "./dist/renderers/binary/index.d.ts",
+        "default": "./dist/renderers/binary/index.js"
+      },
+      "./renderers/braille": {
+        "types": "./dist/renderers/braille/index.d.ts",
+        "default": "./dist/renderers/braille/index.js"
+      },
+      "./renderers/pixel": {
+        "types": "./dist/renderers/pixel/index.d.ts",
+        "default": "./dist/renderers/pixel/index.js"
+      },
+      "./renderers/custom": {
+        "types": "./dist/renderers/custom/index.d.ts",
+        "default": "./dist/renderers/custom/index.js"
+      },
+      "./renderers/unfiltered": {
+        "types": "./dist/renderers/unfiltered/index.d.ts",
+        "default": "./dist/renderers/unfiltered/index.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc --build tsconfig.build.json",
+    "clean": "rm -rf dist *.tsbuildinfo",
+    "lint": "eslint --color --no-error-on-unmatched-pattern --max-warnings=0 .",
+    "lint:fix": "eslint --color --no-error-on-unmatched-pattern --fix --max-warnings=0 .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@glyphz/schema": "workspace:^"
+  },
+  "devDependencies": {
+    "@glyphz/eslint": "workspace:^"
+  }
+}

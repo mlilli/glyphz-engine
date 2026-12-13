@@ -1,0 +1,14 @@
+// Benchmark harness config for `tsc --noEmit` and ESLint's typed lint. Node-only tooling, run with
+// `tsx`, never emitted.
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src/**/*", "eslint.config.js"],
+  "references": [
+    { "path": "../packages/core/tsconfig.build.json" },
+    { "path": "../packages/worker/tsconfig.build.json" }
+  ]
+}

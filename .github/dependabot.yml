@@ -1,0 +1,75 @@
+# Weekly dependency updates. `cooldown.default-days: 7` matches pnpm's `minimumReleaseAge` (7 days)
+# in pnpm-workspace.yaml, so Dependabot never proposes a version the install would refuse.
+# tests/tooling/releaseAgeCooldown.test.ts holds the two together.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    versioning-strategy: increase-if-necessary
+    ignore:
+      # Node types follow the Node major in .nvmrc, not the newest Node.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # A TypeScript major waits for typescript-eslint to support it (8.74 requires typescript <6.1)
+      # and for the compiler API the tooling guards use. It is moved deliberately, never by a bot.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      dev-toolchain:
+        patterns:
+          - "@types/*"
+          - "@eslint/*"
+          - "@eslint-community/*"
+          - "@stylistic/*"
+          - eslint
+          - eslint-*
+          - typescript-eslint
+          - globals
+          - markdownlint*
+          - prettier
+          - cspell*
+          - typescript
+          - turbo
+          - typedoc
+          - husky
+          - lint-staged
+          - "@changesets/*"
+        update-types:
+          - minor
+          - patch
+      size-limit:
+        patterns:
+          - size-limit
+          - "@size-limit/*"
+      vitest:
+        patterns:
+          - vitest
+          - "@vitest/*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch

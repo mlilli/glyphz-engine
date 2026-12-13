@@ -1,0 +1,47 @@
+{
+  "name": "@glyphz/eslint",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared ESLint flat-config presets for GlyphZ: the base style rules and the isomorphic, worker-safe and browser runtime tiers.",
+  "keywords": [
+    "glyphz",
+    "eslint",
+    "eslint-config",
+    "flat-config"
+  ],
+  "license": "Apache-2.0",
+  "author": "Michael Lilli",
+  "repository": {
+    "directory": "packages/eslint",
+    "type": "git",
+    "url": "git+https://github.com/mlilli/glyphz-engine.git"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./config": {
+      "types": "./src/config/index.d.ts",
+      "default": "./src/config/index.js"
+    }
+  },
+  "files": [
+    "src/config/**/*.js",
+    "src/config/**/*.d.ts",
+    "NOTICE.md"
+  ],
+  "scripts": {
+    "lint": "eslint --color --no-error-on-unmatched-pattern --max-warnings=0 .",
+    "lint:fix": "eslint --color --no-error-on-unmatched-pattern --fix --max-warnings=0 .",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "eslint": "^10.0.0"
+  },
+  "dependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.7.1",
+    "@stylistic/eslint-plugin": "^6.0.1",
+    "eslint-plugin-perfectionist": "^5.13.0",
+    "globals": "^17.6.0",
+    "typescript-eslint": "^8.59.4"
+  }
+}

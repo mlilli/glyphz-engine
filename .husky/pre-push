@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# The full coverage run guards the 100% thresholds before anything leaves this machine.
+set -e
+pnpm typecheck
+pnpm test:coverage

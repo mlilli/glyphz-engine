@@ -1,0 +1,11 @@
+{
+  // The repository-level tests (tooling guards and integration tests) read the filesystem, so they
+  // get Node types here. The packages they test never do: the isomorphic packages must not gain
+  // access to `node:fs` through a shared test config.
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["**/*.ts"]
+}

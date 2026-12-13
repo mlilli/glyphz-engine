@@ -1,0 +1,91 @@
+[
+  {
+    "name": "schema",
+    "path": "packages/schema/dist/index.js",
+    "limit": "12 kB",
+    "gzip": true
+  },
+  {
+    "name": "schema/migrations",
+    "path": "packages/schema/dist/migrations/index.js",
+    "limit": "12 kB",
+    "gzip": true
+  },
+  {
+    "name": "core",
+    "path": "packages/core/dist/index.js",
+    "ignore": ["@glyphz/schema"],
+    "limit": "30 kB",
+    "gzip": true
+  },
+  {
+    "name": "core/behaviors",
+    "path": "packages/core/dist/behaviors/index.js",
+    "ignore": ["@glyphz/schema"],
+    "limit": "4 kB",
+    "gzip": true
+  },
+  {
+    "name": "core/renderers/ansi",
+    "path": "packages/core/dist/renderers/ansi/index.js",
+    "ignore": ["@glyphz/schema"],
+    "limit": "12 kB",
+    "gzip": true
+  },
+  {
+    "name": "core/renderers/ascii",
+    "path": "packages/core/dist/renderers/ascii/index.js",
+    "ignore": ["@glyphz/schema"],
+    "limit": "4 kB",
+    "gzip": true
+  },
+  {
+    "name": "core/renderers/binary",
+    "path": "packages/core/dist/renderers/binary/index.js",
+    "ignore": ["@glyphz/schema"],
+    "limit": "4 kB",
+    "gzip": true
+  },
+  {
+    "name": "core/renderers/braille",
+    "path": "packages/core/dist/renderers/braille/index.js",
+    "ignore": ["@glyphz/schema"],
+    "limit": "4 kB",
+    "gzip": true
+  },
+  {
+    "name": "core/renderers/pixel",
+    "path": "packages/core/dist/renderers/pixel/index.js",
+    "ignore": ["@glyphz/schema"],
+    "limit": "4 kB",
+    "gzip": true
+  },
+  {
+    "name": "core/renderers/custom",
+    "path": "packages/core/dist/renderers/custom/index.js",
+    "ignore": ["@glyphz/schema"],
+    "limit": "4 kB",
+    "gzip": true
+  },
+  {
+    "name": "core/renderers/unfiltered",
+    "path": "packages/core/dist/renderers/unfiltered/index.js",
+    "ignore": ["@glyphz/schema"],
+    "limit": "4 kB",
+    "gzip": true
+  },
+  {
+    "name": "worker",
+    "path": "packages/worker/dist/index.js",
+    "ignore": ["@glyphz/core", "@glyphz/schema"],
+    "limit": "18 kB",
+    "gzip": true
+  },
+  {
+    "name": "browser",
+    "path": "packages/browser/dist/index.js",
+    "ignore": ["@glyphz/core", "@glyphz/schema", "@glyphz/worker"],
+    "limit": "12 kB",
+    "gzip": true
+  }
+]

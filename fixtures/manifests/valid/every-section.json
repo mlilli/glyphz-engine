@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "id": "every-section",
+  "metadata": {
+    "title": "Every version 1 section",
+    "author": "GlyphZ fixtures",
+    "description": "Exercises every section and optional field of schema version 1.",
+    "license": "CC0-1.0"
+  },
+  "viewport": {
+    "aspectRatio": 2.4,
+    "coordinateSpace": "normalized",
+    "fit": "cover",
+    "anchor": {
+      "x": 0.72,
+      "y": 0.5
+    }
+  },
+  "rendering": {
+    "presentation": "ansi",
+    "mapping": "quadrant",
+    "palette": "graphite-cyan",
+    "grid": {
+      "columns": 220,
+      "adaptive": true
+    },
+    "dithering": {
+      "algorithm": "bayer",
+      "intensity": 0.35
+    }
+  },
+  "palettes": {
+    "graphite-cyan": {
+      "colors": ["#0b0f12", "#1c2a33", "#3a5566", "#00c8d7", "#e8f4f6"]
+    }
+  },
+  "assets": {
+    "ridge": {
+      "type": "image",
+      "src": "images/ridge.png",
+      "width": 1920,
+      "height": 800
+    }
+  },
+  "inputs": {
+    "cityPowered": {
+      "type": "boolean",
+      "default": true
+    },
+    "weatherIntensity": {
+      "type": "number",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 1
+    },
+    "timeOfDay": {
+      "type": "string",
+      "default": "dusk",
+      "enum": ["day", "dusk", "night"]
+    }
+  },
+  "behaviors": [
+    {
+      "id": "cloud-bank",
+      "type": "glyphz.environment.cloud-field",
+      "version": 1,
+      "config": {
+        "coverage": 0.35,
+        "speed": 0.015,
+        "altitude": 0.8
+      }
+    }
+  ],
+  "layers": [
+    {
+      "id": "sky",
+      "source": {
+        "type": "solid",
+        "color": "#1c2a33"
+      },
+      "transform": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "clouds",
+      "source": {
+        "type": "procedural",
+        "behavior": "cloud-bank"
+      },
+      "transform": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 0.45
+      },
+      "depth": 3,
+      "opacity": 0.8,
+      "behaviors": ["cloud-bank"]
+    },
+    {
+      "id": "ridge",
+      "source": {
+        "type": "image",
+        "asset": "ridge"
+      },
+      "transform": {
+        "x": -0.05,
+        "y": 0.4,
+        "width": 1.1,
+        "height": 0.6
+      },
+      "depth": 1,
+      "blend": "normal",
+      "renderGroup": "backdrop",
+      "visible": true
+    },
+    {
+      "id": "city-windows",
+      "source": {
+        "type": "sprite",
+        "asset": "ridge"
+      },
+      "transform": {
+        "x": 0.6,
+        "y": 0.7,
+        "width": 0.2,
+        "height": 0.05
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "id": "city-power",
+      "source": "cityPowered",
+      "target": {
+        "layer": "city-windows",
+        "property": "opacity"
+      },
+      "mapping": {
+        "false": 0,
+        "true": 1
+      },
+      "transition": {
+        "durationMs": 3000,
+        "easing": "ease-in-out",
+        "interrupt": "continue-from-current"
+      }
+    },
+    {
+      "id": "cloud-cover",
+      "source": "weatherIntensity",
+      "target": {
+        "layer": "clouds",
+        "property": "opacity"
+      }
+    },
+    {
+      "id": "sky-tone",
+      "source": "timeOfDay",
+      "target": {
+        "layer": "sky",
+        "property": "opacity"
+      },
+      "mapping": {
+        "day": 1,
+        "dusk": 0.7,
+        "night": 0.3
+      }
+    }
+  ],
+  "extensions": {
+    "glyphz.studio": {
+      "selection": ["ridge"],
+      "zoom": 1.5
+    }
+  }
+}

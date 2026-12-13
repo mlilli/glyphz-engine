@@ -1,0 +1,158 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Release — version PR, then publish the engine packages to npm.
+#
+# 🔴 THIS REPOSITORY ONLY. The job runs only in `mlilli/glyphz-engine`. In a fork or any other copy,
+# a push with pending changesets would open a version pull request there, and npm provenance cannot be
+# attached from a private copy anyway. The `if:` on the job is that guard;
+# `tests/tooling/releaseProvenance.test.ts` holds it.
+#
+# `.changeset/config.json` has an empty `ignore` list, so every package under `packages/` that is not
+# `private: true` is published: `@glyphz/schema`, `@glyphz/core`, `@glyphz/worker` and
+# `@glyphz/browser`. `@glyphz/eslint` stays private. `tests/tooling/publishSurface.test.ts` fails if
+# that set changes without the roster.
+#
+# ── How it runs ──────────────────────────────────────────────────────────────
+#
+# Standard Changesets two-phase flow:
+#   1. A push to `main` with pending changesets opens or updates a "Version Packages" pull request
+#      that applies the version bumps and changelogs.
+#   2. Merging that pull request runs this again, which finds no pending changesets and publishes.
+#
+# So a release is a pull request merge, not a tag push, and that merge is the review step. The action
+# commits the bumps and creates each version's git tag and GitHub release through the GitHub API, so the
+# job never runs `git commit` or `git push` itself.
+#
+# ⚠ `changesets/action@v2` refuses to run against `@changesets/cli` 2.x, so the action's major and the
+# CLI's major (root package.json) move together.
+#
+# ── 🔴 AUTHENTICATION: OIDC TRUSTED PUBLISHING ──────────────────────────────
+#
+# The job's `id-token: write` permission lets `pnpm publish` exchange a short-lived GitHub identity
+# token for a publish credential. No long-lived npm secret is stored.
+#
+# A trusted publisher is configured per PACKAGE on npmjs.com, and npm cannot attach one to a package
+# that has never been published. So each package's first version is published with a token, once:
+#
+#   1. Create a granular access token on npmjs.com: read and write, scoped to the `@glyphz`
+#      organization, shortest expiry offered, with "Bypass two-factor authentication" ticked (without
+#      it the publish stops at a one-time-password prompt CI cannot answer). Store it as the
+#      `NPM_TOKEN` repository secret. The "Bootstrap npm token" step writes it to `~/.npmrc` only
+#      while that secret exists.
+#   2. Release as usual (merge the "Version Packages" pull request).
+#   3. Delete the `NPM_TOKEN` secret and revoke the token.
+#   4. Shortly BEFORE each package's next release, add a trusted publisher to it on npmjs.com: owner,
+#      repository, workflow filename `release.yml`, and tick "Allow npm publish". The fields are
+#      case-sensitive and the filename needs its extension. A new configuration expires unless it
+#      completes a publish within 2 days, so add it when a release is ready to merge.
+#   5. Once a release has published through OIDC, set the package's "Publishing access" to "Require
+#      two-factor authentication and disallow tokens".
+#
+# ⚠ Never add `registry-url` to the setup-node step: it writes an `.npmrc` with a token placeholder,
+# and `pnpm publish` under OIDC then fails with a 404.
+#
+# ── Provenance ───────────────────────────────────────────────────────────────
+#
+# Provenance links each published tarball to the workflow run that built it, and can only be attached at
+# publish time. `PNPM_CONFIG_PROVENANCE: "true"` asks for it (pnpm reads only `pnpm_config_*` variables;
+# an `NPM_CONFIG_*` one is silently ignored). The "Verify provenance" step then asks the registry for
+# each version the run published (`scripts/verify-provenance.mjs`) and fails the run if any lacks an
+# attestation. It requires both the repository and the package to be public.
+# ─────────────────────────────────────────────────────────────────────────────
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Two releases must never interleave: the second would publish against the first's half-applied
+# version bumps. Queue rather than cancel, because cancelling a run that has published some packages is
+# worse than waiting.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+# The Git hooks are for people; CI runs every gate itself.
+env:
+  HUSKY: "0"
+
+jobs:
+  release:
+    name: Version PR or publish
+    # The public repository only: see the header.
+    if: github.repository == 'mlilli/glyphz-engine'
+    # GitHub-hosted runners only: npm trusted publishing does not support self-hosted runners.
+    runs-on: ubuntu-latest
+    permissions:
+      # Changesets pushes the version-bump branch and opens the pull request.
+      contents: write
+      pull-requests: write
+      # OIDC trusted publishing and the provenance attestation.
+      id-token: write
+    env:
+      # Present only while a brand-new package is being bootstrapped (see the header).
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - name: Checkout
+        # Full history: Changesets reads it to assemble changelogs.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Enable Corepack (pins pnpm from package.json packageManager)
+        run: corepack enable
+
+      - name: Set up Node (from .nvmrc)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          # No `registry-url` here: see the header.
+
+      - name: Bootstrap npm token
+        if: env.NPM_TOKEN != ''
+        run: echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" >> "$HOME/.npmrc"
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      # MUST precede publish: `files` ships `dist/**`, so publishing without a build would produce
+      # tarballs holding a NOTICE and nothing else.
+      - name: Build the publishable packages
+        run: pnpm build
+
+      # The browser tests drive Chromium; CI installs Playwright's build.
+      - name: Install Chromium for the browser tests
+        run: pnpm exec playwright install --with-deps chromium
+
+      # The gates CI runs on every push, repeated so nothing publishes from a commit that would fail them.
+      - name: Verify before publishing
+        run: |
+          pnpm typecheck
+          pnpm lint
+          pnpm test:coverage
+          pnpm size
+          bash scripts/pack-engine-tarballs.sh
+          bash scripts/verify-tarball-imports.sh
+
+      - name: Create version PR, or publish
+        id: changesets
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          # `pnpm release` = sync-licenses.mjs && changeset publish. The license sync is load-bearing: the
+          # per-package LICENSE/NOTICE copies are generated, so a fresh clone has none until it runs.
+          publish-script: pnpm release
+          version-script: pnpm changeset version
+          commit-message: "chore(release): version packages"
+          pr-title: "chore(release): version packages"
+        env:
+          PNPM_CONFIG_PROVENANCE: "true"
+
+      - name: Verify provenance
+        if: steps.changesets.outputs.published == 'true'
+        run: node scripts/verify-provenance.mjs
+        env:
+          PUBLISHED_PACKAGES: ${{ steps.changesets.outputs.published-packages }}

@@ -1,0 +1,86 @@
+# The single required check. Every gate runs in one job named "Gates", so a branch ruleset needs to
+# require only that one status. Actions are pinned by commit SHA; Dependabot keeps the pins current.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # The Git hooks are for local commits; CI runs every gate itself.
+  HUSKY: "0"
+
+jobs:
+  gates:
+    name: Gates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Enable Corepack (pins pnpm from package.json packageManager)
+        run: corepack enable
+
+      - name: Set up Node (from .nvmrc)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint (ESLint, zero warnings)
+        run: pnpm lint
+
+      - name: Lint (Markdown)
+        run: pnpm lint:markdown
+
+      - name: Formatting (Prettier)
+        run: pnpm prettier:check
+
+      - name: Spelling (cspell, en-US)
+        run: pnpm cspell
+
+      # The browser test project drives a real headless Chromium. Locally it uses the installed Google
+      # Chrome; here Playwright installs its own build and the system libraries it needs.
+      - name: Install Chromium for the browser tests
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Unit tests and coverage (100% thresholds)
+        run: pnpm test:coverage
+
+      # The same browser tests in Firefox and WebKit. Coverage comes from the Chromium run above.
+      - name: Install Firefox and WebKit for the browser tests
+        run: pnpm exec playwright install --with-deps firefox webkit
+
+      - name: Browser tests in Firefox and WebKit
+        run: pnpm test:browsers
+
+      - name: Build all packages
+        run: pnpm build
+
+      - name: Bundle-size budgets (size-limit)
+        run: pnpm size
+
+      # Install the packed tarballs into a scratch app and import every published entry point, which
+      # catches a broken `exports` map or an entry that throws on load; static checks cannot.
+      - name: Published entry points load from the packed tarballs
+        run: pnpm verify:tarballs
+
+      # The API reference covers every published entry point; a broken doc link fails the build.
+      - name: API reference builds without warnings
+        run: pnpm docs:api

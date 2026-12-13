@@ -1,0 +1,12 @@
+// Package config for editors, `tsc --noEmit` and typed lint. Includes tests; emits nothing.
+// `lib` pins the workerSafe tier: the compiler rejects APIs this runtime does not have.
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "WebWorker"],
+    "types": []
+  },
+  "include": ["src/**/*"],
+  "exclude": ["dist", "node_modules"]
+}

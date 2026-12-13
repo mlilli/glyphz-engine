@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.pnpm-debug.log*
+npm-debug.log*
+
+# Build and pack output
+*.tgz
+dist/
+.turbo/
+packages/*/dist/
+packages/*/.turbo/
+packages/*/*.tsbuildinfo
+*.tsbuildinfo
+
+# Tests and coverage
+coverage/
+packages/*/coverage/
+.vitest/
+test-results/
+playwright-report/
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+.dev.vars
+
+# Editors and OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Caches and scratch
+.cache/
+tmp/
+
+# Generated API docs
+docs/api/
+
+# License copies written into each package by scripts/sync-licenses.mjs at release time
+packages/*/LICENSE.md
+packages/*/NOTICE.md

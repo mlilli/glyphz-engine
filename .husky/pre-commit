@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+# Typecheck, lint and format the staged files, then run the tests affected by the change.
+set -e
+pnpm typecheck
+pnpm exec lint-staged --no-stash
+pnpm test:changed

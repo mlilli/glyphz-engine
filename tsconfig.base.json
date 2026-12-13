@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    /* ── Language & Environment ─────────────────────────────────────────
+     * Strict ESNext target — all apps and packages inherit these defaults.
+     * Packages override `lib` and `types` for their runtime tier.
+     */
+    "target": "ESNext",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+
+    /* ── Module Interop ────────────────────────────────────────────────
+     * ESM-first with interop for CJS dependencies.
+     */
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
+
+    /* ── Strict Type Checking ──────────────────────────────────────────
+     * All strict flags enabled. No shortcuts, no implicit `any`.
+     * This is the project quality bar — inherited by every workspace.
+     */
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "strictFunctionTypes": true,
+    "strictBindCallApply": true,
+    "strictPropertyInitialization": true,
+    "noImplicitThis": true,
+    "useUnknownInCatchVariables": true,
+    "alwaysStrict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": false,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+
+    /* ── Emit Defaults ─────────────────────────────────────────────────
+     * noEmit by default; each package's `tsconfig.build.json` turns emit on.
+     */
+    "composite": false,
+    "declaration": true,
+    "declarationMap": true,
+    /* No JS source maps: the published tarballs ship `dist` without `.map` files, and a
+     * `//# sourceMappingURL=` comment pointing at a missing map makes consumers' dev servers warn. */
+    "sourceMap": false,
+    "noEmit": true,
+
+    /* ── Performance ───────────────────────────────────────────────────
+     * Skip type checking .d.ts files from node_modules.
+     */
+    "skipLibCheck": true
+  }
+}

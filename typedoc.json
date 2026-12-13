@@ -1,0 +1,34 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "GlyphZ API",
+  "entryPoints": [
+    "packages/schema/src/index.ts",
+    "packages/schema/src/migrations/index.ts",
+    "packages/core/src/index.ts",
+    "packages/core/src/behaviors/index.ts",
+    "packages/core/src/renderers/ansi/index.ts",
+    "packages/core/src/renderers/ascii/index.ts",
+    "packages/core/src/renderers/binary/index.ts",
+    "packages/core/src/renderers/braille/index.ts",
+    "packages/core/src/renderers/custom/index.ts",
+    "packages/core/src/renderers/pixel/index.ts",
+    "packages/core/src/renderers/unfiltered/index.ts",
+    "packages/worker/src/index.ts",
+    "packages/browser/src/index.ts"
+  ],
+  "entryPointStrategy": "resolve",
+  "tsconfig": "tsconfig.typedoc.json",
+  "out": "docs/api",
+  "readme": "none",
+  "githubPages": false,
+  "includeVersion": false,
+  "excludePrivate": true,
+  "treatWarningsAsErrors": true,
+  "excludeInternal": true,
+  "excludeExternals": true,
+  "categorizeByGroup": true,
+  "sort": ["source-order"],
+  "navigationLinks": {
+    "GitHub": "https://github.com/mlilli/glyphz-engine"
+  }
+}

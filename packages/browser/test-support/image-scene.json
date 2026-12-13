@@ -1,0 +1,40 @@
+{
+  "assets": {
+    "pixels": {
+      "src": "pixels.png",
+      "type": "image"
+    }
+  },
+  "id": "image-scene",
+  "layers": [
+    {
+      "id": "pixels",
+      "source": {
+        "asset": "pixels",
+        "type": "image"
+      },
+      "transform": {
+        "height": 1,
+        "width": 1,
+        "x": 0,
+        "y": 0
+      }
+    }
+  ],
+  "metadata": {
+    "license": "CC0-1.0",
+    "title": "Image scene"
+  },
+  "rendering": {
+    "grid": {
+      "columns": 32
+    },
+    "presentation": "ansi"
+  },
+  "schemaVersion": 1,
+  "viewport": {
+    "aspectRatio": 2,
+    "coordinateSpace": "normalized",
+    "fit": "cover"
+  }
+}

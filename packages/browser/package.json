@@ -1,0 +1,57 @@
+{
+  "name": "@glyphz/browser",
+  "version": "0.0.0",
+  "description": "GlyphZ browser host: mounts a GlyphZ scene on a canvas, manages its lifecycle and falls back gracefully.",
+  "keywords": [
+    "glyphz",
+    "canvas",
+    "browser",
+    "animation",
+    "typescript"
+  ],
+  "license": "Apache-2.0",
+  "author": "Michael Lilli",
+  "homepage": "https://github.com/mlilli/glyphz-engine/tree/main/packages/browser#readme",
+  "repository": {
+    "directory": "packages/browser",
+    "type": "git",
+    "url": "git+https://github.com/mlilli/glyphz-engine.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mlilli/glyphz-engine/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "NOTICE.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc --build tsconfig.build.json",
+    "clean": "rm -rf dist *.tsbuildinfo",
+    "lint": "eslint --color --no-error-on-unmatched-pattern --max-warnings=0 .",
+    "lint:fix": "eslint --color --no-error-on-unmatched-pattern --fix --max-warnings=0 .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@glyphz/core": "workspace:^",
+    "@glyphz/schema": "workspace:^",
+    "@glyphz/worker": "workspace:^"
+  },
+  "devDependencies": {
+    "@glyphz/eslint": "workspace:^"
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "id": "night-ridge",
+  "metadata": {
+    "title": "Night ridge",
+    "license": "CC0-1.0"
+  },
+  "viewport": {
+    "aspectRatio": 2.4,
+    "coordinateSpace": "normalized",
+    "fit": "cover"
+  },
+  "rendering": {
+    "presentation": "ansi",
+    "mapping": "quadrant",
+    "palette": "dusk",
+    "grid": {
+      "columns": 120
+    },
+    "dithering": {
+      "algorithm": "bayer",
+      "intensity": 0.35
+    }
+  },
+  "palettes": {
+    "dusk": {
+      "colors": [
+        "#05070f",
+        "#0b1f2e",
+        "#16324a",
+        "#2a4d6e",
+        "#4f7aa3",
+        "#9cc3e6",
+        "#f2e6c9",
+        "#ffb347",
+        "#d9822b",
+        "#1c1c1c",
+        "#3a3a3a",
+        "#ffffff"
+      ]
+    }
+  },
+  "inputs": {
+    "cityPowered": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "behaviors": [
+    {
+      "id": "sky",
+      "type": "glyphz.procedural.gradient",
+      "version": 1,
+      "config": {
+        "from": "#05070f",
+        "to": "#2a4d6e"
+      }
+    },
+    {
+      "id": "stars",
+      "type": "glyphz.procedural.starfield",
+      "version": 1,
+      "config": {
+        "count": 180,
+        "color": "#f2e6c9",
+        "twinkle": 6
+      }
+    },
+    {
+      "id": "haze-drift",
+      "type": "glyphz.motion.drift",
+      "version": 1,
+      "config": {
+        "velocityX": 0.02
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "id": "city-power",
+      "source": "cityPowered",
+      "target": {
+        "layer": "city",
+        "property": "opacity"
+      },
+      "mapping": {
+        "false": 0,
+        "true": 1
+      },
+      "transition": {
+        "durationMs": 800,
+        "easing": "ease-in-out",
+        "interrupt": "continue-from-current"
+      }
+    }
+  ],
+  "layers": [
+    {
+      "id": "sky",
+      "source": {
+        "type": "procedural",
+        "behavior": "sky"
+      },
+      "transform": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "id": "stars",
+      "source": {
+        "type": "procedural",
+        "behavior": "stars"
+      },
+      "transform": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 0.6
+      }
+    },
+    {
+      "id": "haze",
+      "source": {
+        "type": "solid",
+        "color": "#4f7aa3"
+      },
+      "opacity": 0.35,
+      "behaviors": ["haze-drift"],
+      "transform": {
+        "x": -0.2,
+        "y": 0.55,
+        "width": 0.8,
+        "height": 0.08
+      }
+    },
+    {
+      "id": "ridge",
+      "source": {
+        "type": "solid",
+        "color": "#1c1c1c"
+      },
+      "transform": {
+        "x": 0,
+        "y": 0.7,
+        "width": 1,
+        "height": 0.3
+      }
+    },
+    {
+      "id": "city",
+      "source": {
+        "type": "solid",
+        "color": "#ffb347"
+      },
+      "transform": {
+        "x": 0.55,
+        "y": 0.66,
+        "width": 0.3,
+        "height": 0.04
+      }
+    }
+  ]
+}

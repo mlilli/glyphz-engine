@@ -1,0 +1,21 @@
+{
+  "name": "@glyphz/benchmarks",
+  "version": "0.0.0",
+  "description": "GlyphZ: tinybench performance suite for scene rendering. Private, never published.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench": "tsx src/run.ts",
+    "bench:write": "tsx src/run.ts --write",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --color --no-error-on-unmatched-pattern --max-warnings=0 ."
+  },
+  "devDependencies": {
+    "@glyphz/core": "workspace:^",
+    "@glyphz/eslint": "workspace:^",
+    "@glyphz/worker": "workspace:^",
+    "tinybench": "^6.2.5",
+    "tsx": "^4.23.15"
+  }
+}

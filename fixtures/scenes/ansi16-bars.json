@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "id": "ansi16-bars",
+  "metadata": {
+    "title": "ANSI 16 bars",
+    "license": "CC0-1.0"
+  },
+  "viewport": {
+    "aspectRatio": 2,
+    "coordinateSpace": "normalized",
+    "fit": "cover"
+  },
+  "rendering": {
+    "presentation": "ansi",
+    "grid": {
+      "columns": 80
+    }
+  },
+  "layers": [
+    {
+      "id": "bar-00",
+      "source": {
+        "type": "solid",
+        "color": "#000000"
+      },
+      "transform": {
+        "x": 0.0,
+        "y": 0,
+        "width": 0.0625,
+        "height": 1
+      }
+    },
+    {
+      "id": "bar-01",
+      "source": {
+        "type": "solid",
+        "color": "#800000"
+      },
+      "transform": {
+        "x": 0.0625,
+        "y": 0,
+        "width": 0.0625,
+        "height": 1
+      }
+    },
+    {
+      "id": "bar-02",
+      "source": {
+        "type": "solid",
+        "color": "#008000"
+      },
+      "transform": {
+        "x": 0.125,
+        "y": 0,
+        "width": 0.0625,
+        "height": 1
+      }
+    },
+    {
+      "id": "bar-03",
+      "source": {
+        "type": "solid",
+        "color": "#808000"
+      },
+      "transform": {
+        "x": 0.1875,
+        "y": 0,
+        "width": 0.0625,
+        "height": 1
+      }
+    },
+    {
+      "id": "bar-04",
+      "source": {
+        "type": "solid",
+        "color": "#000080"
+      },
+      "transform": {
+        "x": 0.25,
+        "y": 0,
+        "width": 0.0625,
+        "height": 1
+      }
+    },
+    {
+      "id": "bar-05",
+      "source": {
+        "type": "solid",
+        "color": "#800080"
+      },
+      "transform": {
+        "x": 0.3125,
+        "y": 0,
+        "width": 0.0625,
+        "height": 1
+      }
+    },
+    {
+      "id": "bar-06",
+      "source": {
+        "type": "solid",
+        "color": "#008080"
+      },
+      "transform": {
+        "x": 0.375,
+        "y": 0,
+        "width": 0.0625,
+        "height": 1
+      }
+    },
+    {
+      "id": "bar-07",
+      "source": {
+        "type": "solid",
+        "color": "#c0c0c0"
+      },
+      "transform": {
+        "x": 0.4375,
+        "y": 0,
+        "width": 0.0625,
+        "height": 1
+      }
+    },
+    {
+      "id": "bar-08",
+      "source": {
+        "type": "solid",
+        "color": "#808080"
+      },
+      "transform": {
+        "x": 0.5,
+        "y": 0,
+        "width": 0.0625,
+        "height": 1
+      }
+    },
+    {
+      "id": "bar-09",
+      "source": {
+        "type": "solid",
+        "color": "#ff0000"
+      },
+      "transform": {
+        "x": 0.5625,
+        "y": 0,
+        "width": 0.0625,
+        "height": 1
+      }
+    },
+    {
+      "id": "bar-10",
+      "source": {
+        "type": "solid",
+        "color": "#00ff00"
+      },
+      "transform": {
+        "x": 0.625,
+        "y": 0,
+        "width": 0.0625,
+        "height": 1
+      }
+    },
+    {
+      "id": "bar-11",
+      "source": {
+        "type": "solid",
+        "color": "#ffff00"
+      },
+      "transform": {
+        "x": 0.6875,
+        "y": 0,
+        "width": 0.0625,
+        "height": 1
+      }
+    },
+    {
+      "id": "bar-12",
+      "source": {
+        "type": "solid",
+        "color": "#0000ff"
+      },
+      "transform": {
+        "x": 0.75,
+        "y": 0,
+        "width": 0.0625,
+        "height": 1
+      }
+    },
+    {
+      "id": "bar-13",
+      "source": {
+        "type": "solid",
+        "color": "#ff00ff"
+      },
+      "transform": {
+        "x": 0.8125,
+        "y": 0,
+        "width": 0.0625,
+        "height": 1
+      }
+    },
+    {
+      "id": "bar-14",
+      "source": {
+        "type": "solid",
+        "color": "#00ffff"
+      },
+      "transform": {
+        "x": 0.875,
+        "y": 0,
+        "width": 0.0625,
+        "height": 1
+      }
+    },
+    {
+      "id": "bar-15",
+      "source": {
+        "type": "solid",
+        "color": "#ffffff"
+      },
+      "transform": {
+        "x": 0.9375,
+        "y": 0,
+        "width": 0.0625,
+        "height": 1
+      }
+    }
+  ]
+}

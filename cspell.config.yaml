@@ -1,0 +1,156 @@
+version: "0.2"
+language: en
+allowCompoundWords: true
+# GitHub Security Advisory IDs carry random hash segments.
+ignoreRegExpList:
+  - "GHSA-[0-9A-Za-z]{4}-[0-9A-Za-z]{4}-[0-9A-Za-z]{4}"
+ignorePaths:
+  - node_modules/**
+  - "**/node_modules/**"
+  - .git/**
+  - "**/.turbo/**"
+  - "**/.cache/**"
+  - .husky/_/**
+  - "**/dist/**"
+  - "**/tmp/**"
+  - "**/coverage/**"
+  - "**/test-results/**"
+  - "**/*.tsbuildinfo"
+  - "**/*.svg"
+  - cspell.config.yaml
+  - pnpm-lock.yaml
+  - LICENSE.md
+words:
+  - adjugate
+  - Bayer
+  - bilinearly
+  - Braille
+  - changeset
+  - changesets
+  - Comlink
+  - Dependabot
+  - dithering
+  - esbuild
+  - ESNext
+  - falsiness
+  - fdlibm
+  - GHSA
+  - glyphz
+  - GLYPHZ
+  - isomorphic
+  - katex
+  - Lilli
+  - lockfile
+  - lockfiles
+  - luma
+  - markdownlint
+  - mikelilli
+  - minifiers
+  - mlilli
+  - Mulberry
+  - nodenext
+  - npmjs
+  - nvmrc
+  - offscreencanvas
+  - OIDC
+  - perfectionist
+  - postinstall
+  - quantization
+  - quantize
+  - rasterization
+  - rasterize
+  - rasterizer
+  - retarget
+  - rrggbb
+  - tinybench
+  - tsbuildinfo
+  - typecheck
+  - typedoc
+  - unrs
+  - unstub
+  - Vite
+  - vitest
+flagWords:
+  - "analyse: analyze"
+  - "analysed: analyzed"
+  - "analysing: analyzing"
+  - "artefacts: artifacts"
+  - "authorise: authorize"
+  - "authorised: authorized"
+  - "authorises: authorizes"
+  - "authorising: authorizing"
+  - "behaviour: behavior"
+  - "calender: calendar"
+  - "capitalise: capitalize"
+  - "capitalised: capitalized"
+  - "centralise: centralize"
+  - "centralised: centralized"
+  - "centralises: centralizes"
+  - "centralising: centralizing"
+  - "colocates: co-locates"
+  - "colour: color"
+  - "emphasised: emphasized"
+  - "emphasises: emphasizes"
+  - "humanise: humanize"
+  - "humanised: humanized"
+  - "humanises: humanizes"
+  - "kilometer: kilometer"
+  - "localisation: localization"
+  - "localise: localize"
+  - "localised: localized"
+  - "localises: localizes"
+  - "localising: localizing"
+  - "minimise: minimize"
+  - "minimised: minimized"
+  - "minimises: minimizes"
+  - "minimising: minimizing"
+  - "normalise: normalize"
+  - "normalised: normalized"
+  - "normalises: normalizes"
+  - "normalising: normalizing"
+  - "Organise: Organize"
+  - "Organised: Organized"
+  - "Organises: Organizes"
+  - "Organising: Organizing"
+  - "parameterise: parameterize"
+  - "parameterised: parameterized"
+  - "penalised: penalized"
+  - "penalises: penalizes"
+  - "prioritise: prioritize"
+  - "prioritised: prioritized"
+  - "prioritises: prioritizes"
+  - "randomisation: randomization"
+  - "randomise: randomize"
+  - "randomised: randomized"
+  - "randomises: randomizes"
+  - "randomising: randomizing"
+  - "realised: realized"
+  - "recognisable: recognizable"
+  - "recognise: recognize"
+  - "recognised: recognized"
+  - "recognises: recognizes"
+  - "sanitisation: sanitization"
+  - "sanitise: sanitize"
+  - "sanitised: sanitized"
+  - "sanitises: sanitizes"
+  - "sanitising: sanitizing"
+  - "serialisation: serialization"
+  - "serialise: serialize"
+  - "serialised: serialized"
+  - "serialising: serializing"
+  - "stabilisation: stabilization"
+  - "stabilise: stabilize"
+  - "stabilised: stabilized"
+  - "stabilises: stabilizes"
+  - "stabilising: stabilizing"
+  - "summarisation: summarization"
+  - "summarise: summarize"
+  - "summarised: summarized"
+  - "summarises: summarizes"
+  - "summarising: summarizing"
+  - "synchronise: synchronize"
+  - "synchronised: synchronized"
+  - "synchronisation: synchronization"
+  - "synthesise: synthesize"
+  - "synthesised: synthesized"
+  - "virtualisation: virtualization"

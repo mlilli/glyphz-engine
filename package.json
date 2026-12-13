@@ -1,0 +1,81 @@
+{
+  "name": "glyphz-engine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "GlyphZ: a deterministic, framework-independent TypeScript engine for animated character-cell scenes. Workspace root of the @glyphz packages.",
+  "author": "Michael Lilli",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mlilli/glyphz-engine.git"
+  },
+  "keywords": [
+    "ansi",
+    "ascii-art",
+    "canvas",
+    "typescript"
+  ],
+  "type": "module",
+  "packageManager": "pnpm@12.25.1+sha512.a6c677d7034d3d79af136f33db33cd6d4133d73fa565a06bd64a8f096d2537dd87a08d68e18ff377771ff51c18e2ec31be03b44670eb19e241890eae3aed016a",
+  "engines": {
+    "node": ">=v24.18.0",
+    "pnpm": ">=12.0.0"
+  },
+  "scripts": {
+    "bench": "pnpm --filter @glyphz/benchmarks bench",
+    "build": "turbo run build",
+    "changeset": "changeset",
+    "clean": "turbo clean && find . -name 'node_modules' -type d -prune -exec rm -rf '{}' +",
+    "cspell": "cspell lint --dot --cache --cache-location .cache/cspell/.cspellcache --no-must-find-files \"**/*.{cjs,js,json,mjs,md,ts,yml,yaml}\"",
+    "cspell:files": "cspell lint --cache --cache-location .cache/cspell/.cspellcache --no-must-find-files",
+    "docs:api": "typedoc",
+    "lint": "turbo run lint --continue && eslint . --max-warnings=0",
+    "lint:fix": "turbo run lint:fix --continue && eslint . --fix --max-warnings=0",
+    "lint:markdown": "markdownlint-cli2",
+    "lint:markdown:fix": "markdownlint-cli2 --fix",
+    "prepare": "husky",
+    "prettier:check": "prettier --check --ignore-path ./.prettierignore --ignore-unknown '**/*.{cjs,js,json,mjs,md,ts,yml,yaml}'",
+    "prettier:fix": "prettier --write --ignore-path ./.prettierignore --ignore-unknown '**/*.{json,md,yml,yaml}'",
+    "release": "node scripts/sync-licenses.mjs && changeset publish",
+    "secret-scan": "bash scripts/secret-scan.sh",
+    "size": "size-limit",
+    "sync:licenses": "node scripts/sync-licenses.mjs",
+    "sync:licenses:check": "node scripts/sync-licenses.mjs --check",
+    "test": "vitest run",
+    "test:browsers": "vitest --watch=false --config vitest.browsers.config.ts",
+    "test:changed": "vitest --watch=false --passWithNoTests --changed",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest --passWithNoTests",
+    "typecheck": "turbo run typecheck && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tests/tsconfig.json",
+    "typecheck:build": "tsc --build",
+    "verify:tarballs": "bash scripts/pack-engine-tarballs.sh && bash scripts/verify-tarball-imports.sh"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.0.3",
+    "@eslint/config-helpers": "^0.7.0",
+    "@glyphz/core": "workspace:^",
+    "@glyphz/eslint": "workspace:^",
+    "@glyphz/schema": "workspace:^",
+    "@glyphz/worker": "workspace:^",
+    "@size-limit/preset-small-lib": "^14.3.0",
+    "@types/node": "^24.19.2",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.1",
+    "cspell": "^10.5.2",
+    "eslint": "^10.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.2",
+    "markdownlint-cli2": "^0.24.2",
+    "playwright": "^1.65.2",
+    "prettier": "^3.10.1",
+    "size-limit": "^14.3.0",
+    "turbo": "^2.11.13",
+    "typedoc": "^0.28.20",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.1"
+  },
+  "browserslist": [
+    "defaults and fully supports es6-module",
+    "maintained node versions"
+  ]
+}

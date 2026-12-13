@@ -1,0 +1,13 @@
+// TypeScript solution file: owns no files; wires the project-reference graph for `tsc --build`
+// and editors. Day-to-day typecheck runs each package's own `tsc --noEmit` against its
+// `tsconfig.json`, which includes tests.
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "files": [],
+  "references": [
+    { "path": "./packages/schema/tsconfig.build.json" },
+    { "path": "./packages/core/tsconfig.build.json" },
+    { "path": "./packages/worker/tsconfig.build.json" },
+    { "path": "./packages/browser/tsconfig.build.json" }
+  ]
+}

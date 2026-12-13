@@ -1,0 +1,12 @@
+// Type-checks the preset tests. The presets themselves are plain JavaScript with hand-written
+// declarations beside them; there is no build step.
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules"]
+}

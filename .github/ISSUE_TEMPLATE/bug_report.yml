@@ -1,0 +1,47 @@
+name: Bug report
+description: Something behaves differently from what the docs or types promise.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For anything security-sensitive, use the private process in
+        [`SECURITY.md`](../blob/main/SECURITY.md) instead of a public issue. Usage questions are welcome
+        here too: say it is a question, so the answer is searchable for the next person.
+
+  - type: input
+    id: package
+    attributes:
+      label: Package and version
+      placeholder: "@glyphz/schema 0.1.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Where it runs
+      options:
+        - Browser main thread
+        - Web Worker
+        - Node
+        - Other or not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: The smallest code that shows the problem. A scene manifest that triggers it is the most useful.
+      render: typescript
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. actual
+      description: What you expected, what happened instead, and the full error, including its `code`.
+    validations:
+      required: true

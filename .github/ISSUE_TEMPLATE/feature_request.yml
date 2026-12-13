@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest a capability GlyphZ does not have.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what gets in the way? Describe the problem rather than a solution.
+    validations:
+      required: true
+
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do today
+      description: Your current workaround, if any.
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Optional. How you imagine it working, including any manifest fields.

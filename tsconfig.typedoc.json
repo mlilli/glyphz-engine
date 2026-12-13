@@ -1,0 +1,18 @@
+// The API reference's view of the published sources: every package's `src`, without tests, so
+// TypeDoc resolves each entry point in typedoc.json and every cross-package link. Emits nothing.
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "noEmit": true,
+    "types": []
+  },
+  "include": [
+    "packages/schema/src/**/*",
+    "packages/core/src/**/*",
+    "packages/worker/src/**/*",
+    "packages/browser/src/**/*"
+  ],
+  "exclude": ["**/*.test.ts", "**/dist", "**/node_modules"]
+}

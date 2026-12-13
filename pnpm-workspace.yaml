@@ -1,0 +1,59 @@
+packages:
+  - "packages/*"
+  - "benchmarks"
+
+# ─── Dependency install-script approvals ───────────────────────────────────────
+# pnpm 12 blocks dependency lifecycle scripts unless they are listed here, approved (`true`) or
+# denied (`false`). A dependency's install script is arbitrary code running with your shell's
+# privileges, so every entry is a reviewed decision.
+allowBuilds:
+  # Its install script validates the platform binary, which ships as an optional prebuilt dep
+  # (`@esbuild/linux-x64` and so on), and repairs it when that dep did not resolve. `tsx` runs the
+  # benchmarks on it; `size-limit` and Vite, under Vitest, depend on it too.
+  esbuild: true
+
+# ─── Supply-chain policy: the 7-day release-age quarantine ─────────────────────
+# pnpm refuses any version published less than 7 days ago (10080 minutes), so a compromised release
+# has a week to be noticed and pulled before it can reach this tree. Setting the value explicitly
+# also makes `minimumReleaseAgeStrict` default to true: a too-young version fails the install.
+#
+# `.github/dependabot.yml` uses `cooldown.default-days: 7` to match, and
+# `tests/tooling/releaseAgeCooldown.test.ts` holds the two together.
+#
+# To let a security fix younger than 7 days through, exempt that one exact version and delete the
+# entry once it is older than the quarantine:
+#
+#   minimumReleaseAgeExclude:
+#     # GHSA-xxxx-xxxx-xxxx: fixed in 1.2.3
+#     - 'some-package@1.2.3'
+minimumReleaseAge: 10080
+
+# ─── Overrides ────────────────────────────────────────────────────────────────
+# None yet. Every future override must carry an upper major bound (a pnpm override range resolves to
+# the highest match, so an open `>=x` floats to the next major) and must match something in the
+# lockfile. `tests/tooling/overrideUpperBounds.test.ts` enforces both.
+
+# ─── Accepted advisories ──────────────────────────────────────────────────────
+# `pnpm audit` fails on any advisory against a resolved version unless its GHSA is listed here. Every
+# entry is development tooling only: none reaches a published `@glyphz/*` package. pnpm 12 audits
+# resolved versions, so an override that removes the vulnerable version makes its entry unnecessary;
+# an entry that matches nothing must be deleted. Reviewed 2026-12-11. See SECURITY.md → "Accepted
+# advisories".
+#
+#   - GHSA-238p-pmpm-9mq7 (katex, low): the vulnerable code never runs. Reached via
+#     `markdownlint-cli2 > markdownlint > micromark-extension-math > katex`; `.markdownlint-cli2.yaml`
+#     enables no math rendering, so KaTeX renders nothing. Patched only in 0.18.2 against a resolved
+#     0.16.47, a breaking 0.x minor on a transitive dependency. Re-review when markdownlint drops the math
+#     extension or a 0.16.x patch appears.
+#
+#   - GHSA-g3hv-75wg-m249 (minimatch, moderate) and GHSA-c859-jr93-m5j4 (minimatch, moderate): no fix
+#     within the major typedoc uses. Patched only in minimatch 11 against typedoc's resolved 10.2.6, and
+#     minimatch 11 removed `Minimatch#matchOne`, which typedoc's file discovery calls, so an override
+#     would break `pnpm docs:api`. typedoc never sets `optimizationLevel` (the amplification needs 2 or
+#     more) and never calls `minimatch.escape()`; its patterns come from the committed `typedoc.json`.
+#     Re-review when typedoc releases on minimatch 11, or another package starts depending on minimatch 10.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-238p-pmpm-9mq7
+    - GHSA-g3hv-75wg-m249
+    - GHSA-c859-jr93-m5j4
