@@ -131,10 +131,10 @@ export class GlyphZPalette {
 		this.blues = Float64Array.from(this.colors, (color) => color & 0xff);
 		this.matching = matching;
 
-		const lumas = Array.from(this.colors, (_, index) => brightness(this.reds[index] as number, this.greens[index] as number, this.blues[index] as number));
+		const levels = Array.from(this.colors, (_, index) => brightness(this.reds[index] as number, this.greens[index] as number, this.blues[index] as number));
 
 		this._byBrightness = Uint16Array.from(
-			Array.from(this.colors, (_, index) => index).sort((first, second) => (lumas[first] as number) - (lumas[second] as number) || first - second),
+			Array.from(this.colors, (_, index) => index).sort((first, second) => (levels[first] as number) - (levels[second] as number) || first - second),
 		);
 	}
 
