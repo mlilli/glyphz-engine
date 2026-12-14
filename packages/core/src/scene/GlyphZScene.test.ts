@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { GLYPHZ_BUILT_IN_BEHAVIORS } from '../behaviors/index.js';
 import { GlyphZCellBuffer, hashCellBuffer } from '../cells/GlyphZCellBuffer.js';
+import { formatColor } from '../color/GlyphZPalette.js';
 import { createImage } from '../pixels/GlyphZImage.js';
 import { type GlyphZAnyBehavior, GlyphZBehaviorRegistry } from '../registry/GlyphZBehaviorRegistry.js';
 import { GLYPHZ_ANSI_STRATEGY } from '../renderers/ansi/index.js';
@@ -351,6 +352,35 @@ describe('GlyphZScene rendering overrides', () => {
 		expect(scene.renderingSettings().mapping).toBe('ramp');
 		scene.setRendering({ mapping: 'spatial', presentation: 'ascii' });
 		expect(scene.renderingSettings().mapping).toBe('spatial');
+	});
+
+	it('matches colors by brightness from the manifest or an override, and keeps it across presentations', () => {
+		const scene = new GlyphZScene(manifest({ rendering: { colorMatching: 'brightness', grid: { columns: 8 }, palette: 'test', presentation: 'ansi' } }), options({ strategies: ALL_STRATEGIES }));
+
+		expect(scene.renderingSettings().colorMatching).toBe('brightness');
+		scene.setRendering({ presentation: 'pixel' });
+		expect(scene.renderingSettings().colorMatching).toBe('brightness');
+		scene.setRendering({ colorMatching: 'nearest' });
+		expect(scene.renderingSettings().colorMatching).toBe('nearest');
+		scene.setRendering({});
+		expect(scene.renderingSettings().colorMatching).toBe('brightness');
+		expect(new GlyphZScene(manifest(), options()).renderingSettings().colorMatching).toBe('nearest');
+	});
+
+	it('draws a scene in one hue with brightness matching, using the same steps whatever the palette order', () => {
+		const ramp = ['#080300', '#3a1f04', '#7a4508', '#c27410', '#f0a52e', '#ffe9b8'];
+		const render = (palette: readonly string[]): Set<number> => {
+			const scene = new GlyphZScene(manifest({ rendering: { grid: { columns: 8 }, palette: 'test', presentation: 'pixel' } }), options({ strategies: ALL_STRATEGIES }));
+
+			scene.setRendering({ colorMatching: 'brightness', palette: [...palette] });
+			const cells = scene.render(scene.createCellBuffer());
+
+			return new Set([...cells.foregroundColors, ...cells.backgroundColors]);
+		};
+		const colors = render(ramp);
+
+		expect([...colors].every((color) => ramp.includes(formatColor(color)))).toBe(true);
+		expect(render([...ramp].reverse())).toEqual(colors);
 	});
 
 	it("renders unfiltered without the manifest's dithering", () => {

@@ -386,6 +386,22 @@ describe('validateManifest: rendering', () => {
 	});
 });
 
+describe('validateManifest: color matching', () => {
+	it('accepts nearest and brightness, and rejects anything else', () => {
+		expect(issuesAfter((m) => (at(m, 'rendering')['colorMatching'] = 'brightness'), MINIMAL)).toEqual([]);
+		expect(issuesAfter((m) => (at(m, 'rendering')['colorMatching'] = 'nearest'), MINIMAL)).toEqual([]);
+		expect(issuesAfter((m) => (at(m, 'rendering')['colorMatching'] = 'luminance'), MINIMAL)).toEqual(['UNKNOWN_VALUE /rendering/colorMatching']);
+		expect(issuesAfter((m) => (at(m, 'rendering')['colorMatching'] = 1), MINIMAL)).toEqual(['UNKNOWN_VALUE /rendering/colorMatching']);
+	});
+
+	it('refuses brightness matching for unfiltered, which has no palette', () => {
+		expect(issuesAfter((m) => (m['rendering'] = { colorMatching: 'brightness', grid: { columns: 80 }, presentation: 'unfiltered' }), MINIMAL)).toEqual([
+			'UNSUPPORTED_CAPABILITY /rendering/colorMatching',
+		]);
+		expect(issuesAfter((m) => (m['rendering'] = { colorMatching: 'nearest', grid: { columns: 80 }, presentation: 'unfiltered' }), MINIMAL)).toEqual([]);
+	});
+});
+
 describe('validateManifest: layers', () => {
 	it('checks layer fields', () => {
 		expect(
@@ -831,6 +847,13 @@ describe('validateRenderingOverrides', () => {
 		expect(validateRenderingOverrides({ mapping: 'hex', presentation: 'paint' }, 'binary').map((issue) => `${issue.code} ${issue.path}`)).toEqual([
 			'UNKNOWN_VALUE /presentation',
 		]);
+	});
+
+	it('accepts a color matching, and refuses a bad one or brightness for unfiltered', () => {
+		expect(issues({ colorMatching: 'brightness', palette: ['#000000', '#c27410', '#ffe9b8'] })).toEqual([]);
+		expect(issues({ colorMatching: 'nearest' })).toEqual([]);
+		expect(issues({ colorMatching: 'sepia' })).toEqual(['UNKNOWN_VALUE /colorMatching']);
+		expect(issues({ colorMatching: 'brightness', presentation: 'unfiltered' })).toEqual(['UNSUPPORTED_CAPABILITY /colorMatching']);
 	});
 
 	it('rejects bad palettes, and a palette or dithering for unfiltered', () => {

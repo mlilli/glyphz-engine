@@ -1,12 +1,12 @@
 /**
- * Checks the `rendering` section: presentation, mapping, palette reference, grid, dithering and
- * resolution evolution.
+ * Checks the `rendering` section: presentation, mapping, palette reference, color matching, grid, dithering
+ * and resolution evolution.
  *
  * @packageDocumentation
  */
 
 import { GLYPHZ_MANIFEST_LIMITS } from '../limits.js';
-import { GLYPHZ_PRESENTATION_MAPPINGS, GLYPHZ_PRESENTATIONS, type GlyphZPresentation } from '../types.js';
+import { GLYPHZ_COLOR_MATCHINGS, GLYPHZ_PRESENTATION_MAPPINGS, GLYPHZ_PRESENTATIONS, type GlyphZPresentation } from '../types.js';
 import { ValueChecker } from './ValueChecker.js';
 
 /** Validates one `rendering` section. */
@@ -22,7 +22,7 @@ export class RenderingChecker extends ValueChecker {
 		if (!this.checkRecord(value, path)) {
 			return;
 		}
-		this.checkKeys(value, path, { optional: ['dithering', 'mapping', 'palette', 'resolutionEvolution'], required: ['grid', 'presentation'] });
+		this.checkKeys(value, path, { optional: ['colorMatching', 'dithering', 'mapping', 'palette', 'resolutionEvolution'], required: ['grid', 'presentation'] });
 		const presentation = this.checkEnum(value['presentation'], `${path}/presentation`, GLYPHZ_PRESENTATIONS) ? value['presentation'] : undefined;
 
 		if (value['mapping'] !== undefined && this.checkId(value['mapping'], `${path}/mapping`)) {
@@ -31,6 +31,7 @@ export class RenderingChecker extends ValueChecker {
 		if (value['palette'] !== undefined) {
 			this.checkReference(value['palette'], `${path}/palette`, paletteIds, 'palettes');
 		}
+		this._checkColorMatching(value['colorMatching'], `${path}/colorMatching`);
 		this._checkUnfiltered(value, path, presentation);
 		const grid = value['grid'];
 		let columns: number | undefined;
@@ -60,7 +61,8 @@ export class RenderingChecker extends ValueChecker {
 		if (!this.checkRecord(value, path)) {
 			return;
 		}
-		this.checkKeys(value, path, { optional: ['columns', 'dithering', 'mapping', 'palette', 'presentation'], required: [] });
+		this.checkKeys(value, path, { optional: ['colorMatching', 'columns', 'dithering', 'mapping', 'palette', 'presentation'], required: [] });
+		this._checkColorMatching(value['colorMatching'], `${path}/colorMatching`);
 		if (value['columns'] !== undefined) {
 			this.checkNumber(value['columns'], `${path}/columns`, { integer: true, maximum: GLYPHZ_MANIFEST_LIMITS.maxColumns, minimum: 1 });
 		}
@@ -100,13 +102,23 @@ export class RenderingChecker extends ValueChecker {
 		}
 	}
 
-	/** `unfiltered` shows the scene's own colors, so a palette or dithering cannot apply to it. */
+	/** An optional color matching: one of {@link GLYPHZ_COLOR_MATCHINGS}. */
+	private _checkColorMatching(colorMatching: unknown, path: string): void {
+		if (colorMatching !== undefined) {
+			this.checkEnum(colorMatching, path, GLYPHZ_COLOR_MATCHINGS);
+		}
+	}
+
+	/** `unfiltered` shows the scene's own colors, so a palette, dithering or brightness matching cannot apply to it. */
 	private _checkUnfiltered(value: Readonly<Record<string, unknown>>, path: string, presentation: GlyphZPresentation | undefined): void {
 		if (presentation !== 'unfiltered') {
 			return;
 		}
 		if (value['palette'] !== undefined) {
 			this.issues.add(`${path}/palette`, 'UNSUPPORTED_CAPABILITY', "Presentation 'unfiltered' shows the scene's own colors; it takes no palette.");
+		}
+		if (value['colorMatching'] === 'brightness') {
+			this.issues.add(`${path}/colorMatching`, 'UNSUPPORTED_CAPABILITY', "Presentation 'unfiltered' shows the scene's own colors; it takes no color matching.");
 		}
 		const dithering = value['dithering'];
 

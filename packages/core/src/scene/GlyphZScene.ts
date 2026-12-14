@@ -22,6 +22,7 @@
  */
 
 import {
+	type GlyphZColorMatching,
 	GlyphZInputError,
 	type GlyphZPresentation,
 	type GlyphZRenderingOverrides,
@@ -230,14 +231,21 @@ export class GlyphZScene {
 	}
 
 	/**
-	 * The presentation, mapping, palette and dithering in effect: the manifest's, with any overrides.
+	 * The presentation, mapping, palette, color matching and dithering in effect: the manifest's, with any overrides.
 	 *
 	 * @returns The settings each rendered frame uses
 	 */
-	renderingSettings(): { readonly dithering: GlyphZStrategySettings['dithering']; readonly mapping: string; readonly palette: readonly string[]; readonly presentation: GlyphZPresentation } {
+	renderingSettings(): {
+		readonly colorMatching: GlyphZColorMatching;
+		readonly dithering: GlyphZStrategySettings['dithering'];
+		readonly mapping: string;
+		readonly palette: readonly string[];
+		readonly presentation: GlyphZPresentation;
+	} {
 		const { settings, strategy } = this._rendering;
 
 		return {
+			colorMatching: settings.palette.matching,
 			dithering: settings.dithering,
 			mapping: settings.mapping,
 			palette: Array.from(settings.palette.colors, formatColor),

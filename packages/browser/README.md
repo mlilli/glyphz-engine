@@ -96,12 +96,18 @@ await handle.updateSurface('crt-screen', { lines: ['10 PRINT "HELLO"', '20 GOTO 
 
 ## Changing the rendering
 
-`setRendering` changes the presentation, grid width, mapping, palette or dithering of the running scene, among the
-strategies the host registered. Overrides the engine cannot apply (a mapping the presentation lacks, a palette for
-`unfiltered`) are rejected with an `INVALID_INPUT` error naming the first bad field:
+`setRendering` changes the presentation, grid width, mapping, palette, color matching or dithering of the running scene,
+among the strategies the host registered. Overrides the engine cannot apply (a mapping the presentation lacks, a palette
+for `unfiltered`) are rejected with an `INVALID_INPUT` error naming the first bad field:
 
 ```ts
 await handle.setRendering({ columns: 160, presentation: 'braille' });
+
+// Monochrome amber phosphor: every tone mapped onto a black-to-amber ramp by brightness.
+await handle.setRendering({
+  colorMatching: 'brightness',
+  palette: ['#080300', '#3a1f04', '#7a4508', '#c27410', '#f0a52e', '#ffe9b8'],
+});
 ```
 
 ## Showing another scene
