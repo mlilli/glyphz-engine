@@ -109,7 +109,8 @@ const GLYPHZ_NO_DITHERING = Object.freeze({ algorithm: 'none', intensity: 0 } as
  * @remarks
  * An override presentation takes its own default mapping unless the overrides name one; the
  * manifest's mapping carries over only while the presentation is the manifest's. `unfiltered`
- * always renders without dithering. Overrides must already be valid (`validateRenderingOverrides`).
+ * always renders without dithering. Color matching carries over from the manifest unless the
+ * overrides name one. Overrides must already be valid (`validateRenderingOverrides`).
  *
  * @param manifest - The manifest
  * @param strategies - Strategies the host provided
@@ -141,7 +142,7 @@ export function resolveRendering(
 	const dithering = presentation === 'unfiltered' ? GLYPHZ_NO_DITHERING : (overrides.dithering ?? rendering.dithering ?? GLYPHZ_NO_DITHERING);
 
 	return {
-		settings: { dithering, mapping, palette: new GlyphZPalette(colors) },
+		settings: { dithering, mapping, palette: new GlyphZPalette(colors, overrides.colorMatching ?? rendering.colorMatching ?? 'nearest') },
 		strategy,
 	};
 }

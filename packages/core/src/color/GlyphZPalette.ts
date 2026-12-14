@@ -7,8 +7,14 @@
  * to perceived difference than plain RGB distance, and made only of exact arithmetic, so every
  * JavaScript engine picks the same palette entry.
  *
+ * A palette can instead match by brightness: it ranks its colors from darkest to lightest by luma
+ * and picks the step at the sample's own luma, so the scene's tones spread evenly over every color.
+ * With a one-hue palette, such as a phosphor ramp from black to amber, any scene turns monochrome.
+ *
  * @packageDocumentation
  */
+
+import type { GlyphZColorMatching } from '@glyphz/schema';
 
 const HEX_COLOR_PATTERN = /^#[\da-f]{6}$/iu;
 
@@ -25,6 +31,18 @@ export function parseColor(color: string): number {
 	}
 
 	return Number.parseInt(color.slice(1), 16);
+}
+
+/**
+ * A color's luma (ITU-R BT.601 weights), 0–255 for in-range channels.
+ *
+ * @param red - Red
+ * @param green - Green
+ * @param blue - Blue
+ * @returns The weighted sum
+ */
+function brightness(red: number, green: number, blue: number): number {
+	return 0.299 * red + 0.587 * green + 0.114 * blue;
 }
 
 /**
@@ -89,14 +107,21 @@ export class GlyphZPalette {
 	/** Green channel of each color, 0–255. */
 	readonly greens: Float64Array;
 
+	/** How {@link GlyphZPalette.nearestIndex} chooses a color. */
+	readonly matching: GlyphZColorMatching;
+
 	/** Red channel of each color, 0–255. */
 	readonly reds: Float64Array;
 
+	/** Palette indices from darkest to lightest by luma; ties keep palette order. */
+	private readonly _byBrightness: Uint16Array;
+
 	/**
 	 * @param colors - `#rrggbb` colors; at least one
+	 * @param matching - How colors are chosen; default `nearest`
 	 * @throws RangeError for an empty list or a malformed color
 	 */
-	constructor(colors: readonly string[]) {
+	constructor(colors: readonly string[], matching: GlyphZColorMatching = 'nearest') {
 		if (colors.length === 0) {
 			throw new RangeError('A palette needs at least one color.');
 		}
@@ -104,10 +129,20 @@ export class GlyphZPalette {
 		this.reds = Float64Array.from(this.colors, (color) => color >>> 16);
 		this.greens = Float64Array.from(this.colors, (color) => (color >>> 8) & 0xff);
 		this.blues = Float64Array.from(this.colors, (color) => color & 0xff);
+		this.matching = matching;
+
+		const lumas = Array.from(this.colors, (_, index) => brightness(this.reds[index] as number, this.greens[index] as number, this.blues[index] as number));
+
+		this._byBrightness = Uint16Array.from(
+			Array.from(this.colors, (_, index) => index).sort((first, second) => (lumas[first] as number) - (lumas[second] as number) || first - second),
+		);
 	}
 
 	/**
-	 * The index of the closest palette color. Ties go to the lower index.
+	 * The index of the palette color that matches a sample. With `nearest` matching, the closest
+	 * color, ties to the lower index. With `brightness` matching, the step of the darkest-to-lightest
+	 * ranking at the sample's luma: black takes the darkest color, white the lightest, and the steps
+	 * between are spread evenly.
 	 *
 	 * @param red - Red, nominally 0–255; values outside the range are allowed
 	 * @param green - Green
@@ -115,6 +150,13 @@ export class GlyphZPalette {
 	 * @returns A palette index
 	 */
 	nearestIndex(red: number, green: number, blue: number): number {
+		if (this.matching === 'brightness') {
+			const level = brightness(red, green, blue) / 255;
+			const step = Math.round((level < 0 ? 0 : level > 1 ? 1 : level) * (this._byBrightness.length - 1));
+
+			return this._byBrightness[step] as number;
+		}
+
 		let bestIndex = 0;
 		let bestDistance = Number.POSITIVE_INFINITY;
 

@@ -71,6 +71,8 @@ take up a change when they start again at the top, so snow thickens by falling.
 - Rendering never feeds back into state: behaviors change state only in `initialize` and `update`, and `draw` and
   `evaluate` get no random stream.
 - Color matching uses the "redmean" weighted RGB distance, in arithmetic only, and ties go to the lower palette index.
+  With `colorMatching: 'brightness'`, colors are ranked by BT.601 luma (ties keep palette order) and each sample takes
+  the step at its own luma, so a one-hue palette renders any scene monochrome.
 - Light directions use `sinCosDegrees`, built from addition, multiplication and division, not `Math.sin` and `Math.cos`,
   which may differ in the last bit between engines.
 

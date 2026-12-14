@@ -68,6 +68,16 @@ export const GLYPHZ_PRESENTATION_MAPPINGS: Readonly<Record<GlyphZPresentation, r
 /** Dithering algorithms. Ordered (Bayer) dithering comes first; error diffusion and blue noise follow. */
 export type GlyphZDitheringAlgorithm = 'bayer' | 'none';
 
+/**
+ * How a palette color is chosen for each sample. `nearest` (the default) takes the closest color. `brightness` ranks
+ * the palette from darkest to lightest and picks by the sample's brightness alone, spreading the scene's tones evenly
+ * over every step, so a one-hue palette turns any scene monochrome.
+ */
+export type GlyphZColorMatching = 'brightness' | 'nearest';
+
+/** Every color matching, in a stable order. */
+export const GLYPHZ_COLOR_MATCHINGS: readonly GlyphZColorMatching[] = Object.freeze(['nearest', 'brightness']);
+
 /** How the scene fills a viewport of a different aspect ratio. */
 export type GlyphZFit = 'contain' | 'cover';
 
@@ -141,6 +151,8 @@ export interface GlyphZDithering {
 
 /** The default presentation for the scene. */
 export interface GlyphZRendering {
+	/** How palette colors are chosen. Default `nearest`. Ignored by `unfiltered`. */
+	readonly colorMatching?: GlyphZColorMatching;
 	readonly dithering?: GlyphZDithering;
 	readonly grid: GlyphZGrid;
 	/** Character mapping within the presentation mode, for example `quadrant`. */
@@ -157,6 +169,8 @@ export interface GlyphZRendering {
  * the previous overrides; an empty object returns to the manifest's own settings.
  */
 export interface GlyphZRenderingOverrides {
+	/** How palette colors are chosen, replacing the manifest's. Not `brightness` with `unfiltered`. */
+	readonly colorMatching?: GlyphZColorMatching;
 	/** Grid columns, replacing the manifest's; also ends any resolution evolution. */
 	readonly columns?: number;
 	readonly dithering?: GlyphZDithering;

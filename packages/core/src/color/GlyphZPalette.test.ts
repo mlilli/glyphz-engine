@@ -71,3 +71,49 @@ describe('GlyphZPalette', () => {
 		expect(() => new GlyphZPalette(['red'])).toThrow(RangeError);
 	});
 });
+
+describe('GlyphZPalette brightness matching', () => {
+	const amber = ['#080300', '#3a1f04', '#7a4508', '#c27410', '#f0a52e', '#ffe9b8'];
+
+	it('defaults to nearest matching', () => {
+		expect(new GlyphZPalette(['#000000']).matching).toBe('nearest');
+		expect(new GlyphZPalette(['#000000'], 'brightness').matching).toBe('brightness');
+	});
+
+	it('takes the darkest color for black, the lightest for white, and spreads the tones between', () => {
+		const palette = new GlyphZPalette(amber, 'brightness');
+
+		expect(palette.nearestIndex(0, 0, 0)).toBe(0);
+		expect(palette.nearestIndex(255, 255, 255)).toBe(5);
+		expect([0, 51, 102, 153, 204].map((gray) => palette.nearestIndex(gray, gray, gray))).toEqual([0, 1, 2, 3, 4]);
+	});
+
+	it('matches by brightness alone, so hue never decides', () => {
+		const palette = new GlyphZPalette(amber, 'brightness');
+
+		// Pure blue is dark and pure green bright, whatever the palette's hue.
+		expect(palette.nearestIndex(0, 0, 255)).toBe(1);
+		expect(palette.nearestIndex(0, 255, 0)).toBe(3);
+		expect(palette.nearestIndex(255, 0, 0)).toBe(palette.nearestIndex(76, 76, 76));
+	});
+
+	it('ranks colors by brightness whatever their order, keeping palette order for ties', () => {
+		const reversed = new GlyphZPalette([...amber].reverse(), 'brightness');
+
+		expect(reversed.nearestIndex(0, 0, 0)).toBe(5);
+		expect(reversed.nearestIndex(255, 255, 255)).toBe(0);
+
+		const ties = new GlyphZPalette(['#808080', '#000000', '#808080'], 'brightness');
+
+		expect([0, 128, 255].map((gray) => ties.nearestIndex(gray, gray, gray))).toEqual([1, 0, 2]);
+	});
+
+	it('clamps samples outside 0–255 and works with a single color', () => {
+		const palette = new GlyphZPalette(amber, 'brightness');
+
+		expect(palette.nearestIndex(-40, -40, -40)).toBe(0);
+		expect(palette.nearestIndex(400, 400, 400)).toBe(5);
+		expect(new GlyphZPalette(['#336699'], 'brightness').nearestIndex(200, 10, 90)).toBe(0);
+	});
+});
+
