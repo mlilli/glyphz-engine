@@ -1,6 +1,6 @@
 {
   "name": "@glyphz/worker",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "GlyphZ worker-safe runtime: Canvas 2D rasterization and scheduling for a dedicated module worker or the main thread.",
   "keywords": [
     "glyphz",

@@ -1,5 +1,14 @@
 # @glyphz/browser
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [bc7e86d]
+  - @glyphz/schema@0.2.0
+  - @glyphz/core@0.2.0
+  - @glyphz/worker@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes
