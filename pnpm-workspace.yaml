@@ -52,8 +52,8 @@ minimumReleaseAge: 10080
 #     would break `pnpm docs:api`. typedoc never sets `optimizationLevel` (the amplification needs 2 or
 #     more) and never calls `minimatch.escape()`; its patterns come from the committed `typedoc.json`.
 #     Re-review when typedoc releases on minimatch 11, or another package starts depending on minimatch 10.
-auditConfig:
-  ignoreGhsas:
+audit:
+  ignore:
     - GHSA-238p-pmpm-9mq7
     - GHSA-g3hv-75wg-m249
     - GHSA-c859-jr93-m5j4
