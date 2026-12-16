@@ -84,7 +84,7 @@ export async function loadManifest(source: unknown, base: string): Promise<Glyph
 }
 
 /**
- * Fetch and decode every image asset the manifest declares.
+ * Fetch and decode every image asset the manifest declares, all at once.
  *
  * @param manifest - The validated manifest
  * @param overrides - URLs by asset id that replace the manifest's `src`
@@ -96,25 +96,31 @@ export async function loadManifest(source: unknown, base: string): Promise<Glyph
 export async function loadBitmaps(manifest: GlyphZSceneManifest, overrides: Readonly<Record<string, string>>, base: string, page: string): Promise<Record<string, ImageBitmap>> {
 	const assets = manifest.assets ?? {};
 	const ids = Object.keys(assets).sort();
-	const bitmaps: Record<string, ImageBitmap> = {};
+	// Resolve every URL first, so a cross-origin image fails before any request goes out.
+	const urls = ids.map((id) => resolveSameOrigin(overrides[id] ?? (assets[id] as GlyphZAsset).src, base, page));
+	// Fetch and decode all images at once: one at a time, a scene's first frame waits on the sum of every download.
+	const settled = await Promise.allSettled(urls.map(async (url, index) => decodeImage(ids[index] as string, url)));
+	const failure = settled.find((result): result is PromiseRejectedResult => result.status === 'rejected');
 
-	try {
-		for (const id of ids) {
-			const url = resolveSameOrigin(overrides[id] ?? (assets[id] as GlyphZAsset).src, base, page);
-			const blob = await (await fetchOk(url)).blob();
-
-			try {
-				bitmaps[id] = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
-			} catch (error) {
-				throw new GlyphZAssetError('ASSET_LOAD_FAILED', `Asset '${id}' could not be decoded.`, { cause: error });
+	if (failure !== undefined) {
+		for (const result of settled) {
+			if (result.status === 'fulfilled') {
+				result.value.close();
 			}
 		}
-	} catch (error) {
-		for (const bitmap of Object.values(bitmaps)) {
-			bitmap.close();
-		}
-		throw error;
+		throw failure.reason;
 	}
 
-	return bitmaps;
+	return Object.fromEntries(ids.map((id, index) => [id, (settled[index] as PromiseFulfilledResult<ImageBitmap>).value]));
+}
+
+/** Fetch one image and decode it off the main thread. */
+async function decodeImage(id: string, url: string): Promise<ImageBitmap> {
+	const blob = await (await fetchOk(url)).blob();
+
+	try {
+		return await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+	} catch (error) {
+		throw new GlyphZAssetError('ASSET_LOAD_FAILED', `Asset '${id}' could not be decoded.`, { cause: error });
+	}
 }

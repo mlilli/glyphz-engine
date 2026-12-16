@@ -283,11 +283,10 @@ class GlyphZMount implements GlyphZHandle {
 	private async _launch(manifest: GlyphZSceneManifest, canvas: HTMLCanvasElement, allowWorker: boolean): Promise<void> {
 		const { manifest: source } = this._options;
 		const base = source instanceof URL ? new URL(source, document.baseURI).href : document.baseURI;
-		const bitmaps = await loadBitmaps(manifest, this._options.assets ?? {}, base, document.baseURI);
 		const mode = this._execution.mode ?? 'auto';
 		let target: HTMLCanvasElement | OffscreenCanvas = canvas;
+		const bitmaps = await this._loadAndOpen(manifest, base, allowWorker && mode !== 'main-thread' ? mode : undefined);
 
-		this._channel = allowWorker && mode !== 'main-thread' ? await this._openWorker(mode) : undefined;
 		if (this._channel !== undefined) {
 			try {
 				target = canvas.transferControlToOffscreen();
@@ -324,6 +323,10 @@ class GlyphZMount implements GlyphZHandle {
 		);
 	}
 
+	/**
+	 * Decode the scene's images and, when `workerMode` is set, open the worker at the same time: its script and startup
+	 * overlap the downloads. On any failure both are released before the error is thrown.
+	 */
 	private _listener(): GlyphZChannelListener {
 		return {
 			failure: (error) => {
@@ -333,6 +336,27 @@ class GlyphZMount implements GlyphZHandle {
 				this._onMessage(message);
 			},
 		};
+	}
+
+	private async _loadAndOpen(manifest: GlyphZSceneManifest, base: string, workerMode: 'auto' | 'worker' | undefined): Promise<Record<string, ImageBitmap>> {
+		const [images, worker] = await Promise.allSettled([
+			loadBitmaps(manifest, this._options.assets ?? {}, base, document.baseURI),
+			workerMode === undefined ? Promise.resolve(undefined) : this._openWorker(workerMode),
+		]);
+
+		if (images.status === 'rejected' || worker.status === 'rejected') {
+			if (images.status === 'fulfilled') {
+				for (const bitmap of Object.values(images.value)) {
+					bitmap.close();
+				}
+			}
+			this._closeChannel();
+			this._channel = undefined;
+			throw images.status === 'rejected' ? images.reason : (worker as PromiseRejectedResult).reason;
+		}
+		this._channel = worker.value;
+
+		return images.value;
 	}
 
 	/** Report a change that needs no reply; failures go to `onError`. */
