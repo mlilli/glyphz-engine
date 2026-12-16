@@ -1,5 +1,12 @@
 # @glyphz/browser
 
+## 0.1.2
+
+### Patch Changes
+
+- 15b5b97: Scenes start sooner: `mount` now fetches and decodes all of a scene's images at once instead of one after
+  another, and starts the worker while they download instead of after.
+
 ## 0.1.1
 
 ### Patch Changes
