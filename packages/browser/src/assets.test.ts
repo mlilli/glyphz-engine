@@ -96,6 +96,34 @@ describe('loadBitmaps', () => {
 		await expect(loadBitmaps(manifest, overrides, HERE, BASE)).rejects.toMatchObject({ code: 'ASSET_LOAD_FAILED', message: expect.stringContaining(message) as string });
 	});
 
+	it('requests every image before any of them arrives', async () => {
+		const two = parseManifest({
+			...MANIFEST,
+			assets: { a: { src: 'pixels.png', type: 'image' }, b: { src: 'pixels.png', type: 'image' } },
+			layers: [
+				{ id: 'a', source: { asset: 'a', type: 'image' }, transform: { height: 1, width: 1, x: 0, y: 0 } },
+				{ id: 'b', source: { asset: 'b', type: 'image' }, transform: { height: 1, width: 1, x: 0, y: 0 } },
+			],
+		});
+		const realFetch = globalThis.fetch;
+		let requests = 0;
+		let requestsWhenFirstAnswered: number | undefined;
+
+		vi.stubGlobal('fetch', async (...args: Parameters<typeof fetch>) => {
+			requests += 1;
+			// Hold every answer briefly; loading one at a time would have sent only one request by then.
+			await new Promise((resolve) => {
+				setTimeout(resolve, 50);
+			});
+			requestsWhenFirstAnswered ??= requests;
+
+			return realFetch(...args);
+		});
+
+		expect(Object.keys(await loadBitmaps(two, {}, HERE, BASE))).toEqual(['a', 'b']);
+		expect(requestsWhenFirstAnswered).toBe(2);
+	});
+
 	it('closes the bitmaps it already decoded when a later one fails', async () => {
 		const two = parseManifest({
 			...MANIFEST,

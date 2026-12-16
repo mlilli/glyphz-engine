@@ -461,6 +461,39 @@ describe('image assets', () => {
 		expect(await run({ createWorker: scripted('normal').factory, mode: 'worker' })).toBe(await run({ mode: 'main-thread' }));
 	});
 
+	it('starts the worker while the images download', async () => {
+		const realFetch = globalThis.fetch;
+		const worker = scripted('normal');
+		let isWorkerStartedFirst: boolean | undefined;
+
+		vi.stubGlobal('fetch', async (...args: Parameters<typeof fetch>) => {
+			await new Promise((resolve) => {
+				setTimeout(resolve, 50);
+			});
+			isWorkerStartedFirst ??= worker.workers.length > 0;
+
+			return realFetch(...args);
+		});
+		const handle = start({ assets, execution: { createWorker: worker.factory, mode: 'worker' }, manifest: IMAGE_MANIFEST });
+
+		await handle.ready;
+		expect(isWorkerStartedFirst).toBe(true);
+	});
+
+	it('closes the worker when an image fails, and the images when the worker fails', async () => {
+		const terminate = vi.spyOn(Worker.prototype, 'terminate');
+		const close = vi.spyOn(ImageBitmap.prototype, 'close');
+		const badImage = start({ execution: { createWorker: scripted('normal').factory, mode: 'worker' }, manifest: IMAGE_MANIFEST });
+
+		await expect(badImage.ready).rejects.toMatchObject({ code: 'ASSET_LOAD_FAILED' });
+		expect(terminate).toHaveBeenCalled();
+
+		const badWorker = start({ assets, execution: { createWorker: scripted('mismatch').factory, mode: 'worker' }, manifest: IMAGE_MANIFEST });
+
+		await expect(badWorker.ready).rejects.toMatchObject({ code: 'WORKER_PROTOCOL_MISMATCH' });
+		expect(close).toHaveBeenCalledOnce();
+	});
+
 	it('fails before starting when an image cannot be loaded', async () => {
 		const handle = start({ manifest: IMAGE_MANIFEST });
 
