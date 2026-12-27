@@ -15,7 +15,7 @@ randomness, so the same manifest, seed and inputs always produce the same frames
 | `@glyphz/core/renderers/pixel`      | `GLYPHZ_PIXEL_STRATEGY`: one solid cell per sample in the nearest palette color                                                                                                                                                          |
 | `@glyphz/core/renderers/custom`     | `GLYPHZ_CUSTOM_STRATEGY` (halftone glyphs) and `createGlyphZCustomStrategy()` for any glyph set                                                                                                                                          |
 | `@glyphz/core/renderers/unfiltered` | `GLYPHZ_UNFILTERED_STRATEGY`: the scene’s own colors, one solid cell per sample, no palette                                                                                                                                              |
-| `@glyphz/core/behaviors`            | The built-in behaviors: `glyphz.procedural.gradient`, `glyphz.procedural.starfield`, `glyphz.particles.code-bits`, `glyphz.particles.signal-rings`, `glyphz.particles.snow` and `glyphz.motion.drift`                                    |
+| `@glyphz/core/behaviors`            | The built-in behaviors: `glyphz.procedural.gradient`, `glyphz.procedural.starfield`, `glyphz.light.beam`, `glyphz.particles.code-bits`, `glyphz.particles.signal-rings`, `glyphz.particles.snow` and `glyphz.motion.drift`               |
 
 Rendering strategies and behaviors are passed in, so a bundle carries only the ones a host uses. A scene can switch
 between the strategies it was given at run time with `GlyphZScene.setRendering()`.
@@ -58,6 +58,10 @@ count, so a one-shot cue such as a counter input (`signalPulseSequence: 17`) is 
 `glyphz.particles.signal-rings` uses both: a boolean input runs steady rings and each change to a number input sends a
 burst. `glyphz.particles.snow` reads a 0–1 intensity that sets how many flakes show and how strong its haze is; flakes
 take up a change when they start again at the top, so snow thickens by falling.
+
+`glyphz.light.beam` draws a lighthouse's turning beam in a procedural layer. Its `config` places the lamp (`originX`,
+`originY`) and sets the beam's `length`, `spread`, `glow`, `color` and `periodMs`, the time for a full turn. The angle
+follows from the tick, so every browser shows the beam in the same place at the same moment.
 
 ## Determinism contract
 
