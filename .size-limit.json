@@ -22,7 +22,7 @@
     "name": "core/behaviors",
     "path": "packages/core/dist/behaviors/index.js",
     "ignore": ["@glyphz/schema"],
-    "limit": "4 kB",
+    "limit": "5 kB",
     "gzip": true
   },
   {

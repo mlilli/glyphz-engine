@@ -222,7 +222,7 @@ describe('GlyphZRuntime initialization', () => {
 		['a malformed viewport', { viewport: { height: 10, width: Number.NaN } }, 'INVALID_INPUT'],
 	] as const)('reports %s and enters the error state', async (_label, overrides, code) => {
 		const harness = new Harness();
-		const [reply] = await harness.send('INITIALIZE', initialize(harness.canvas, overrides as Partial<GlyphZInitializePayload>));
+		const [reply] = await harness.send('INITIALIZE', initialize(harness.canvas, overrides));
 
 		expect(reply).toMatchObject({ payload: { code }, type: 'ERROR' });
 		expect(harness.states()).toEqual(['error']);
