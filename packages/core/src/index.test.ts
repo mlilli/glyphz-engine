@@ -72,6 +72,7 @@ describe('@glyphz/core exports', () => {
 	it('keeps strategies and built-in behaviors in their own entry points', () => {
 		expect(Object.keys(ansi).sort()).toEqual(['GLYPHZ_ANSI_STRATEGY', 'renderAnsiQuadrants']);
 		expect(Object.keys(behaviors).sort()).toEqual([
+			'GLYPHZ_BEAM',
 			'GLYPHZ_BUILT_IN_BEHAVIORS',
 			'GLYPHZ_CODE_BITS',
 			'GLYPHZ_DRIFT',
@@ -83,6 +84,7 @@ describe('@glyphz/core exports', () => {
 			'signalRingBrightness',
 		]);
 		expect(behaviors.GLYPHZ_BUILT_IN_BEHAVIORS).toEqual([
+			behaviors.GLYPHZ_BEAM,
 			behaviors.GLYPHZ_CODE_BITS,
 			behaviors.GLYPHZ_DRIFT,
 			behaviors.GLYPHZ_GRADIENT,
