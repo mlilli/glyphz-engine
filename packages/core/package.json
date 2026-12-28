@@ -1,6 +1,6 @@
 {
   "name": "@glyphz/core",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "GlyphZ engine core: deterministic simulation and rendering mathematics for character-cell scenes. Isomorphic, no DOM.",
   "keywords": [
     "glyphz",
