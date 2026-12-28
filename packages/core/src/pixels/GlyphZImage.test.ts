@@ -109,6 +109,15 @@ describe('resampleImage', () => {
 		expect([...resampleImage(image, 2, 1).data]).toEqual([30, 30, 30, 255, 150, 150, 150, 255]);
 	});
 
+	it('resizes only a region, ignoring the pixels around it', () => {
+		const image = imageOf([
+			[[1, 1, 1, 255], [2, 2, 2, 255], [3, 3, 3, 255]],
+			[[4, 4, 4, 255], [10, 20, 30, 255], [30, 40, 50, 255]],
+		]);
+
+		expect([...resampleImage(image, 1, 1, { bottom: 2, left: 1, right: 3, top: 1 }).data]).toEqual([20, 30, 40, 255]);
+	});
+
 	it('repeats pixels when enlarging', () => {
 		const image = imageOf([[[10, 20, 30, 255]], [[40, 50, 60, 255]]]);
 		const larger = resampleImage(image, 2, 4);

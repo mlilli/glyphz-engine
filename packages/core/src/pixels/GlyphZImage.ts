@@ -175,12 +175,14 @@ function axisSpans(sourceSize: number, targetSize: number): readonly AxisSpan[] 
  * @param source - The image
  * @param width - Output width, a positive integer
  * @param height - Output height, a positive integer
+ * @param region - The part of the source to resize, in whole pixels inside it; default all of it
  * @returns A new image of that size
  */
-export function resampleImage(source: GlyphZImage, width: number, height: number): GlyphZImage {
+export function resampleImage(source: GlyphZImage, width: number, height: number, region?: GlyphZRect): GlyphZImage {
 	const output = createImage(width, height);
-	const columns = axisSpans(source.width, width);
-	const rows = axisSpans(source.height, height);
+	const { bottom, left, right, top } = region ?? { bottom: source.height, left: 0, right: source.width, top: 0 };
+	const columns = axisSpans(right - left, width);
+	const rows = axisSpans(bottom - top, height);
 
 	rows.forEach((rowSpan, outputRow) => {
 		columns.forEach((columnSpan, outputColumn) => {
@@ -193,7 +195,7 @@ export function resampleImage(source: GlyphZImage, width: number, height: number
 			rowSpan.weights.forEach((rowWeight, rowIndex) => {
 				columnSpan.weights.forEach((columnWeight, columnIndex) => {
 					const weight = rowWeight * columnWeight;
-					const offset = ((rowSpan.first + rowIndex) * source.width + columnSpan.first + columnIndex) * 4;
+					const offset = ((top + rowSpan.first + rowIndex) * source.width + left + columnSpan.first + columnIndex) * 4;
 					const pixelAlpha = (source.data[offset + 3] as number) * weight;
 
 					red += (source.data[offset] as number) * pixelAlpha;

@@ -44,7 +44,7 @@ const FULL: Json = {
 	},
 	layers: [
 		{ blend: 'normal', depth: 0, id: 'mountains', opacity: 1, renderGroup: 'backdrop', source: { asset: 'mountains', type: 'image' }, transform: { height: 1, width: 1, x: 0, y: 0 }, visible: true },
-		{ id: 'city', source: { asset: 'remote', type: 'sprite' }, transform: { height: 0.2, width: 0.3, x: -0.1, y: 1.2 } },
+		{ id: 'city', source: { asset: 'remote', columns: 4, frameDurationMs: 120, frames: [0, 1, 7, 1], loop: false, rows: 2, type: 'sprite' }, transform: { height: 0.2, width: 0.3, x: -0.1, y: 1.2 } },
 		{ behaviors: ['cloud-bank'], id: 'clouds', source: { behavior: 'cloud-bank', type: 'procedural' }, transform: { height: 0.4, width: 1, x: 0, y: 0 } },
 	],
 	metadata: { author: 'Example Author', description: 'Every section.', license: 'CC0-1.0', title: 'Full' },
@@ -863,5 +863,37 @@ describe('validateRenderingOverrides', () => {
 		expect(issues({ palette: ['#000000'], presentation: 'unfiltered' })).toEqual(['UNSUPPORTED_CAPABILITY /palette']);
 		expect(issues({ dithering: { algorithm: 'bayer', intensity: 0.2 }, presentation: 'unfiltered' })).toEqual(['UNSUPPORTED_CAPABILITY /dithering']);
 		expect(validateRenderingOverrides({ palette: ['#000000'] }, 'unfiltered').map((issue) => issue.path)).toEqual(['/palette']);
+	});
+});
+
+describe('validateManifest: sprite sources', () => {
+	const issuesOfSprite = (fields: Json): readonly string[] =>
+		issuesAfter((m) => ((m['layers'] as Json[])[1] = { ...((m['layers'] as Json[])[1] as Json), source: { asset: 'remote', type: 'sprite', ...fields } }));
+	const base = '/layers/1/source';
+
+	it('needs only an asset', () => {
+		expect(issuesOfSprite({})).toEqual([]);
+	});
+
+	it.each<[Json, readonly string[]]>([
+		[{ asset: 'missing' }, [`UNKNOWN_REFERENCE ${base}/asset`]],
+		[{ speed: 2 }, [`UNKNOWN_KEY ${base}/speed`]],
+		[{ columns: 0 }, [`RANGE ${base}/columns`]],
+		[{ rows: 257 }, [`RANGE ${base}/rows`]],
+		[{ rows: 1.5 }, [`TYPE ${base}/rows`]],
+		[{ frameDurationMs: 0 }, [`RANGE ${base}/frameDurationMs`]],
+		[{ loop: 'yes' }, [`TYPE ${base}/loop`]],
+		[{ frames: [] }, [`RANGE ${base}/frames`]],
+		[{ frames: 3 }, [`TYPE ${base}/frames`]],
+		[{ columns: 2, frames: [0, 2], rows: 1 }, [`RANGE ${base}/frames/1`]],
+		[{ frames: [1] }, [`RANGE ${base}/frames/0`]],
+		[{ frames: Array.from({ length: GLYPHZ_MANIFEST_LIMITS.maxSpriteFrames + 1 }, () => 0) }, [`LIMIT ${base}/frames`]],
+	])('checks %j', (fields, expected) => {
+		expect(issuesOfSprite(fields)).toEqual(expected);
+	});
+
+	it('does not judge frames against a grid that is itself wrong', () => {
+		expect(issuesOfSprite({ columns: 0, frames: [9, -1] })).toEqual([`RANGE ${base}/columns`, `RANGE ${base}/frames/1`]);
+		expect(issuesOfSprite({ frames: [9], rows: 0 })).toEqual([`RANGE ${base}/rows`]);
 	});
 });

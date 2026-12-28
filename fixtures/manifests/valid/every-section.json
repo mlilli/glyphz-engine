@@ -122,7 +122,12 @@
       "id": "city-windows",
       "source": {
         "type": "sprite",
-        "asset": "ridge"
+        "asset": "ridge",
+        "columns": 4,
+        "rows": 2,
+        "frames": [0, 1, 2, 1],
+        "frameDurationMs": 250,
+        "loop": false
       },
       "transform": {
         "x": 0.6,

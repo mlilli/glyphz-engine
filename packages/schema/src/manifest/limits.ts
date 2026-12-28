@@ -31,6 +31,10 @@ export const GLYPHZ_MANIFEST_LIMITS = Object.freeze({
 	maxPalettes: 64,
 	/** Most keyframes in a resolution evolution. */
 	maxResolutionKeyframes: 16,
+	/** Most frames in one sprite's playing order. */
+	maxSpriteFrames: 1024,
+	/** Most cells along one side of a sprite sheet. */
+	maxSpriteSheetSide: 256,
 	/** Longest string anywhere in the manifest. */
 	maxStringLength: 2048,
 	/** Most lines in a surface's text content. */
