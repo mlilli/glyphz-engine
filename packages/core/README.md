@@ -49,6 +49,22 @@ such as `cityPowered` can fade lights on and off. A material's `opacityByHour` f
 interpolation, so day and night versions of one painting can blend over it. Under reduced motion a cycle holds its start
 hour.
 
+## Sprites
+
+A `sprite` layer plays a sheet: one image cut into equal cells by `columns` and `rows`. `frames` lists the cells to play
+in order (every cell once, by default), `frameDurationMs` sets the pace and `loop: false` holds the last frame. The
+frame follows from the tick, so every browser shows the same one at the same moment. Without a duration the sprite holds
+its first frame.
+
+```json
+{ "type": "sprite", "asset": "gull", "columns": 4, "frames": [0, 1, 2, 3, 2, 1], "frameDurationMs": 120 }
+```
+
+Bind the layer's `frame` property to choose the frame from an input instead: a position in the playing order, rounded
+and kept in range. With a transition, a door swings open and shut through the frames between. An emissive or shadow mask
+on a sprite layer is a sheet with the same grid, so light follows the frame. A sheet that does not divide evenly into
+its grid is refused before the scene starts.
+
 ## Behaviors and inputs
 
 A behavior may read inputs it declares with `reads`, each with the type it needs; the scene refuses a manifest whose

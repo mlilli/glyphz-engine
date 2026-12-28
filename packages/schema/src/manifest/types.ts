@@ -189,10 +189,30 @@ export interface GlyphZImageSource {
 	readonly type: 'image';
 }
 
-/** A layer drawn from a sprite asset. */
+/**
+ * A layer drawn from a sprite sheet: an image cut into equal cells, shown one at a time. Each cell
+ * fills the layer's rectangle. The layer's emissive and shadow masks are sheets with the same grid,
+ * so light follows the frame.
+ *
+ * Bind the layer's `frame` property to choose the frame from an input instead of the clock; with a
+ * transition, a door swings open and shut.
+ */
 export interface GlyphZSpriteSource {
-	/** Key of an entry in `assets`. */
+	/** Key of an entry in `assets`: the sheet. Its size must divide evenly into the grid. */
 	readonly asset: string;
+	/** Cells across the sheet, 1–256. Default 1. */
+	readonly columns?: number;
+	/** How long each frame shows, in whole milliseconds, rounded up to whole ticks. Default: hold the first frame. */
+	readonly frameDurationMs?: number;
+	/**
+	 * Cells to play, in order, counted from 0 at the top left, along each row and then down. Repeat a
+	 * cell to hold it longer. Default: every cell once.
+	 */
+	readonly frames?: readonly number[];
+	/** Whether to start again after the last frame (the default) or hold it. */
+	readonly loop?: boolean;
+	/** Cells down the sheet, 1–256. Default 1. */
+	readonly rows?: number;
 	readonly type: 'sprite';
 }
 
@@ -300,7 +320,7 @@ export interface GlyphZTransform {
 
 /** A layer's emissive light: a mask whose colored pixels glow, unaffected by ambient light. */
 export interface GlyphZEmissive {
-	/** Key of an image asset the size of the layer's art; its color times its alpha is the light. */
+	/** Key of an image asset the size of the layer's art (for a sprite, a sheet with its grid); its color times its alpha is the light. */
 	readonly mask: string;
 	/** Brightness multiplier, 0–4. Default 1. Bindable as `emissiveIntensity`. */
 	readonly intensity?: number;
@@ -333,7 +353,7 @@ export interface GlyphZMaterial {
 	 * and a night painting. Needs an `environment`.
 	 */
 	readonly opacityByHour?: readonly GlyphZHourOpacity[];
-	/** Key of an image asset the size of the layer's art; its alpha blocks directional light. */
+	/** Key of an image asset the size of the layer's art (for a sprite, a sheet with its grid); its alpha blocks directional light. */
 	readonly shadow?: string;
 }
 

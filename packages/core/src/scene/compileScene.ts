@@ -23,7 +23,7 @@ import {
 } from '@glyphz/schema';
 
 import type { GlyphZInputScalar } from '../inputs/GlyphZInputSet.js';
-import type { GlyphZImage } from '../pixels/GlyphZImage.js';
+import type { GlyphZImage, GlyphZRect } from '../pixels/GlyphZImage.js';
 import type { GlyphZAnyBehavior, GlyphZBehaviorRegistry, GlyphZInputType } from '../registry/GlyphZBehaviorRegistry.js';
 import type { GlyphZRenderingStrategy, GlyphZStrategySettings } from '../renderers/GlyphZRenderingStrategy.js';
 
@@ -31,9 +31,10 @@ import { GLYPHZ_ANSI16_COLORS, GlyphZPalette, parseColor } from '../color/GlyphZ
 import { GlyphZLighting } from '../lighting/GlyphZLight.js';
 import { deriveStreamSeed, GlyphZRandom } from '../random/GlyphZRandom.js';
 import { GlyphZSurfaceDisplay } from '../surfaces/GlyphZSurfaceDisplay.js';
+import { sheetCells, type SpriteAnimation, spriteAnimation } from './spriteFrames.js';
 
 /** Layer properties a binding can drive. */
-export const GLYPHZ_BINDABLE_PROPERTIES: readonly string[] = Object.freeze(['emissiveIntensity', 'offsetX', 'offsetY', 'opacity']);
+export const GLYPHZ_BINDABLE_PROPERTIES: readonly string[] = Object.freeze(['emissiveIntensity', 'frame', 'offsetX', 'offsetY', 'opacity']);
 
 /** A running behavior instance. */
 export interface BehaviorInstance {
@@ -44,19 +45,27 @@ export interface BehaviorInstance {
 	readonly state: unknown;
 }
 
+/** A decoded picture: a whole image, or a sprite sheet and its cells. */
+export interface LayerPicture {
+	/** The sheet's cells, for a sprite layer. */
+	readonly cells?: readonly GlyphZRect[];
+	readonly image: GlyphZImage;
+}
+
 /** Where a layer's pixels come from, resolved. */
 export type LayerPixels =
+	| { readonly animation: SpriteAnimation; readonly kind: 'sprite'; readonly picture: LayerPicture }
 	| { readonly color: number; readonly kind: 'solid' }
 	| { readonly display: GlyphZSurfaceDisplay; readonly kind: 'surface' }
-	| { readonly image: GlyphZImage; readonly kind: 'image' }
-	| { readonly instance: BehaviorInstance; readonly kind: 'procedural' };
+	| { readonly instance: BehaviorInstance; readonly kind: 'procedural' }
+	| { readonly kind: 'image'; readonly picture: LayerPicture };
 
 /** A layer's emissive light, resolved. */
 export interface LayerEmissive {
 	readonly intensity: number;
 	/** Whether the environment's `emissive` factor scales it. */
 	readonly isScaled: boolean;
-	readonly mask: GlyphZImage;
+	readonly mask: LayerPicture;
 }
 
 /** How a layer responds to light, resolved. */
@@ -65,7 +74,7 @@ export interface LayerMaterial {
 	readonly isLit: boolean;
 	/** Opacity by hour of the day, when the layer fades with the time. */
 	readonly opacityByHour?: readonly GlyphZHourOpacity[];
-	readonly shadow?: GlyphZImage;
+	readonly shadow?: LayerPicture;
 }
 
 /** A layer, resolved. */
@@ -209,6 +218,26 @@ function createInstances(manifest: GlyphZSceneManifest, options: CompileOptions)
 }
 
 /**
+ * A decoded picture a layer names, cut into cells when the layer is a sprite.
+ *
+ * @param layer - The layer
+ * @param asset - The asset key
+ * @param images - Decoded images by asset key
+ * @param role - What the asset is to the layer, for errors
+ * @returns The picture
+ * @throws GlyphZAssetError `ASSET_LOAD_FAILED` when it was not provided or does not fit the sprite's grid
+ */
+function layerPicture(layer: GlyphZLayer, asset: string, images: Readonly<Record<string, GlyphZImage>>, role: 'asset' | 'mask asset'): LayerPicture {
+	const image = images[asset];
+
+	if (image === undefined) {
+		throw new GlyphZAssetError('ASSET_LOAD_FAILED', `Layer '${layer.id}': no decoded image was provided for ${role} '${asset}'.`);
+	}
+
+	return layer.source.type === 'sprite' ? { cells: sheetCells(image, layer.source, `Layer '${layer.id}': ${role} '${asset}'`), image } : { image };
+}
+
+/**
  * Resolve a layer's pixel source.
  *
  * @param layer - The layer
@@ -227,13 +256,7 @@ function resolvePixels(
 
 	switch (source.type) {
 		case 'image': {
-			const image = images[source.asset];
-
-			if (image === undefined) {
-				throw new GlyphZAssetError('ASSET_LOAD_FAILED', `Layer '${layer.id}': no decoded image was provided for asset '${source.asset}'.`);
-			}
-
-			return { image, kind: 'image' };
+			return { kind: 'image', picture: layerPicture(layer, source.asset, images, 'asset') };
 		}
 		case 'procedural': {
 			const instance = instances.get(source.behavior) as BehaviorInstance;
@@ -248,31 +271,13 @@ function resolvePixels(
 			return { color: parseColor(source.color), kind: 'solid' };
 		}
 		case 'sprite': {
-			throw new GlyphZCapabilityError('UNSUPPORTED_CAPABILITY', `Layer '${layer.id}': sprite layers are not supported yet.`);
+			return { animation: spriteAnimation(source), kind: 'sprite', picture: layerPicture(layer, source.asset, images, 'asset') };
 		}
 		case 'surface': {
 			// The validator guarantees the surface is declared.
 			return { display: surfaces.get(source.surface) as GlyphZSurfaceDisplay, kind: 'surface' };
 		}
 	}
-}
-
-/**
- * A decoded mask image a material names.
- *
- * @param layer - The layer
- * @param asset - The asset key
- * @param images - Decoded images by asset key
- * @returns The image
- */
-function maskImage(layer: GlyphZLayer, asset: string, images: Readonly<Record<string, GlyphZImage>>): GlyphZImage {
-	const image = images[asset];
-
-	if (image === undefined) {
-		throw new GlyphZAssetError('ASSET_LOAD_FAILED', `Layer '${layer.id}': no decoded image was provided for mask asset '${asset}'.`);
-	}
-
-	return image;
 }
 
 /**
@@ -290,10 +295,10 @@ function resolveMaterial(layer: GlyphZLayer, images: Readonly<Record<string, Gly
 	return {
 		...(emissive === undefined
 			? {}
-			: { emissive: { intensity: emissive.intensity ?? 1, isScaled: emissive.scaling !== 'none', mask: maskImage(layer, emissive.mask, images) } }),
+			: { emissive: { intensity: emissive.intensity ?? 1, isScaled: emissive.scaling !== 'none', mask: layerPicture(layer, emissive.mask, images, 'mask asset') } }),
 		isLit,
 		...(material?.opacityByHour === undefined ? {} : { opacityByHour: material.opacityByHour }),
-		...(material?.shadow === undefined ? {} : { shadow: maskImage(layer, material.shadow, images) }),
+		...(material?.shadow === undefined ? {} : { shadow: layerPicture(layer, material.shadow, images, 'mask asset') }),
 	};
 }
 
@@ -353,6 +358,11 @@ export function compileScene(manifest: GlyphZSceneManifest, options: CompileOpti
 
 		if (emissiveBinding !== undefined && plan.material.emissive === undefined) {
 			throw new GlyphZManifestError('INVALID_MANIFEST', `Invalid manifest: binding '${emissiveBinding}' drives 'emissiveIntensity' of layer '${layer.id}', which has no emissive material.`);
+		}
+		const frameBinding = plan.bindings.get('frame');
+
+		if (frameBinding !== undefined && plan.pixels.kind !== 'sprite') {
+			throw new GlyphZManifestError('INVALID_MANIFEST', `Invalid manifest: binding '${frameBinding}' drives 'frame' of layer '${layer.id}', which is not a sprite.`);
 		}
 
 		return plan;

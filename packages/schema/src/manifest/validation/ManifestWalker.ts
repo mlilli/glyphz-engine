@@ -9,6 +9,7 @@ import { GLYPHZ_MANIFEST_LIMITS } from '../limits.js';
 import { GLYPHZ_SCHEMA_VERSION } from '../types.js';
 import { EnvironmentChecker } from './EnvironmentChecker.js';
 import { RenderingChecker } from './RenderingChecker.js';
+import { SpriteChecker } from './SpriteChecker.js';
 import { SurfaceChecker } from './SurfaceChecker.js';
 import {
 	describeValue,
@@ -342,8 +343,7 @@ export class ManifestWalker extends ValueChecker {
 			return;
 		}
 		switch (value['type']) {
-			case 'image':
-			case 'sprite': {
+			case 'image': {
 				this.checkKeys(value, path, { required: ['asset', 'type'] });
 				this.checkReference(value['asset'], `${path}/asset`, this._assetIds, 'assets');
 				break;
@@ -356,6 +356,10 @@ export class ManifestWalker extends ValueChecker {
 			case 'solid': {
 				this.checkKeys(value, path, { required: ['color', 'type'] });
 				this.checkColor(value['color'], `${path}/color`);
+				break;
+			}
+			case 'sprite': {
+				new SpriteChecker(this.issues).checkSource(value, path, this._assetIds);
 				break;
 			}
 			case 'surface': {

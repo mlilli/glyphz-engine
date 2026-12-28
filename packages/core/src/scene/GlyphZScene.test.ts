@@ -127,11 +127,11 @@ describe('GlyphZScene construction', () => {
 			"behavior 'move' cannot draw a procedural layer",
 		],
 		[
-			'a sprite layer',
+			'a missing sprite sheet',
 			{ assets: { art: { src: 'art.png', type: 'image' } }, layers: [{ ...RED_LAYER, source: { asset: 'art', type: 'sprite' } }] },
 			{},
-			'UNSUPPORTED_CAPABILITY',
-			'sprite layers are not supported yet',
+			'ASSET_LOAD_FAILED',
+			"no decoded image was provided for asset 'art'",
 		],
 		[
 			'an unbindable property',
