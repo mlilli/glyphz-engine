@@ -1,5 +1,13 @@
 # @glyphz/worker
 
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [9adde7f]
+  - @glyphz/schema@0.3.0
+  - @glyphz/core@0.4.0
+
 ## 0.1.2
 
 ### Patch Changes
